@@ -1,0 +1,275 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "self_healed_count": 0,
+    "last_updated": "2026-12-02T00:00:00Z"
+  },
+  "suno_v6": {
+    "url": "https://suno.com/create",
+    "custom_mode_toggle": [
+      "button:has-text('Custom')",
+      "[data-testid='custom-mode-toggle']",
+      "input[type='checkbox'][aria-label*='Custom' i]"
+    ],
+    "upload_audio_btn": [
+      "button:has-text('Upload Audio')",
+      "button:has-text('Audio')",
+      "[data-testid='upload-audio-button']"
+    ],
+    "upload_file_input": [
+      "input[type='file'][accept*='audio']",
+      "input[type='file']"
+    ],
+    "cover_mode_btn": [
+      "button:has-text('Cover')",
+      "[data-testid='cover-mode-button']",
+      "div[role='menuitem']:has-text('Cover')"
+    ],
+    "version_selector": [
+      "button:has-text('v6')",
+      "button:has-text('v5')",
+      "[data-testid='model-version-select']"
+    ],
+    "lyrics_textarea": [
+      "textarea[placeholder*='lyrics' i]",
+      "textarea[aria-label*='Lyrics' i]",
+      "[data-testid='lyrics-textarea']"
+    ],
+    "style_textarea": [
+      "textarea[placeholder*='style' i]",
+      "input[placeholder*='style' i]",
+      "[data-testid='style-input']"
+    ],
+    "title_input": [
+      "input[placeholder*='title' i]",
+      "[data-testid='title-input']"
+    ],
+    "create_btn": [
+      "button:has-text('Create')",
+      "[data-testid='create-button']"
+    ],
+    "download_menu": [
+      "button[aria-label*='More' i]",
+      "[data-testid='clip-menu-button']"
+    ],
+    "download_audio_item": [
+      "button:has-text('MP3 Audio')",
+      "div[role='menuitem']:has-text('Audio')",
+      "a[download]"
+    ]
+  },
+  "google_flow": {
+    "url": "https://labs.google/fx/tools/flow",
+    "new_project_btn": [
+      "button:has-text('New project')",
+      "button:has-text('Create')",
+      "[data-testid='new-project']"
+    ],
+    "aspect_9_16_btn": [
+      "button:has-text('9:16')",
+      "button[aria-label*='Portrait' i]",
+      "[data-value='9:16']"
+    ],
+    "model_select": [
+      "button:has-text('Veo 3.1')",
+      "button:has-text('Omni Flash')",
+      "[data-testid='model-dropdown']"
+    ],
+    "prompt_textarea": [
+      "textarea[placeholder*='Describe' i]",
+      "textarea[placeholder*='prompt' i]",
+      "div[contenteditable='true']"
+    ],
+    "generate_btn": [
+      "button:has-text('Generate')",
+      "button[aria-label*='Send' i]",
+      "button[type='submit']"
+    ],
+    "video_element": [
+      "video[src]",
+      "video source[src]"
+    ]
+  },
+  "qwen_chat": {
+    "url": "https://chat.qwen.ai",
+    "video_mode_btn": [
+      "button:has-text('Video Generation')",
+      "button:has-text('Wan')",
+      "[data-testid='video-gen-toggle']"
+    ],
+    "image_mode_btn": [
+      "button:has-text('Image Generation')",
+      "[data-testid='image-gen-toggle']"
+    ],
+    "prompt_input": [
+      "textarea#chat-input",
+      "textarea[placeholder*='How can I help' i]",
+      "textarea"
+    ],
+    "send_btn": [
+      "button#send-message-button",
+      "button[type='submit']",
+      "button[aria-label*='Send' i]"
+    ],
+    "generated_video": [
+      "video[src]",
+      "a[href*='.mp4']"
+    ],
+    "generated_image": [
+      "img[src*='oss-']",
+      "img[alt*='generated' i]"
+    ]
+  },
+  "imagine_art": {
+    "url": "https://www.imagine.art/dashboard/video",
+    "prompt_input": [
+      "textarea[placeholder*='Describe' i]",
+      "textarea"
+    ],
+    "ratio_9_16": [
+      "button:has-text('9:16')",
+      "[data-ratio='9:16']"
+    ],
+    "generate_btn": [
+      "button:has-text('Generate')",
+      "button[type='submit']"
+    ],
+    "video_result": [
+      "video[src]",
+      "a[download*='.mp4']"
+    ]
+  },
+  "meta_vibes": {
+    "url": "https://www.meta.ai",
+    "prompt_input": [
+      "textarea[placeholder*='Ask Meta AI' i]",
+      "div[contenteditable='true']",
+      "textarea"
+    ],
+    "send_btn": [
+      "button[aria-label*='Send' i]",
+      "button[type='submit']"
+    ],
+    "video_result": [
+      "video[src]"
+    ]
+  },
+  "gemini_web": {
+    "url": "https://gemini.google.com/app",
+    "prompt_input": [
+      "div.ql-editor[contenteditable='true']",
+      "rich-textarea div[contenteditable='true']",
+      "textarea"
+    ],
+    "send_btn": [
+      "button[aria-label*='Send' i]",
+      "button.send-button"
+    ],
+    "response_blocks": [
+      "model-response .markdown",
+      "message-content"
+    ],
+    "generated_image": [
+      "model-response img[src*='googleusercontent']",
+      "img.generated-image"
+    ]
+  },
+  "tiktok": {
+    "url": "https://www.tiktok.com/tiktokstudio/upload",
+    "file_input": [
+      "input[type='file'][accept*='video']",
+      "input[type='file']"
+    ],
+    "caption_editor": [
+      "div[contenteditable='true'][role='textbox']",
+      "div.public-DraftEditor-content",
+      "div[data-e2e='caption-input']"
+    ],
+    "post_btn": [
+      "button[data-e2e='post_video_button']",
+      "button:has-text('Post')",
+      "button:has-text('نشر')"
+    ],
+    "confirm_modal_btn": [
+      "button:has-text('Post now')",
+      "button:has-text('Continue')"
+    ],
+    "upload_complete_indicator": [
+      "text=Uploaded",
+      "text=تم الرفع",
+      "[data-e2e='upload_success']"
+    ]
+  },
+  "youtube_shorts": {
+    "url": "https://studio.youtube.com",
+    "create_btn": [
+      "#create-icon",
+      "ytcp-button#create-icon",
+      "button[aria-label*='Create' i]"
+    ],
+    "upload_item": [
+      "#text-item-0",
+      "tp-yt-paper-item:has-text('Upload videos')"
+    ],
+    "file_input": [
+      "input[type='file'][name='Filedata']",
+      "input[type='file']"
+    ],
+    "title_input": [
+      "ytcp-social-suggestions-textbox#title-textarea #textbox",
+      "#title-textarea div#textbox"
+    ],
+    "description_input": [
+      "ytcp-social-suggestions-textbox#description-textarea #textbox",
+      "#description-textarea div#textbox"
+    ],
+    "not_for_kids_radio": [
+      "tp-yt-paper-radio-button[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']",
+      "input[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']"
+    ],
+    "next_btn": [
+      "#next-button",
+      "ytcp-button#next-button"
+    ],
+    "public_radio": [
+      "tp-yt-paper-radio-button[name='PUBLIC']",
+      "input[name='PUBLIC']"
+    ],
+    "publish_btn": [
+      "#done-button",
+      "ytcp-button#done-button"
+    ],
+    "video_url_link": [
+      "a.style-scope.ytcp-video-info[href*='youtu']",
+      "a[href*='youtube.com/shorts']"
+    ]
+  },
+  "instagram_reels": {
+    "url": "https://www.instagram.com/",
+    "create_nav_btn": [
+      "svg[aria-label='New post']",
+      "a:has-text('Create')",
+      "span:has-text('Create')"
+    ],
+    "file_input": [
+      "input[type='file'][accept*='video']",
+      "input[type='file']"
+    ],
+    "next_btn": [
+      "button:has-text('Next')",
+      "div[role='button']:has-text('Next')"
+    ],
+    "caption_textarea": [
+      "div[aria-label='Write a caption...']",
+      "textarea[aria-label*='caption' i]"
+    ],
+    "share_btn": [
+      "button:has-text('Share')",
+      "div[role='button']:has-text('Share')"
+    ],
+    "shared_indicator": [
+      "text=Your reel has been shared",
+      "text=Reel shared"
+    ]
+  }
+}

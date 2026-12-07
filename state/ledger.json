@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-02T14:15:43Z",
+  "stats": {
+    "total_produced": 0,
+    "total_published_tiktok": 0,
+    "total_published_youtube": 0,
+    "total_published_instagram": 0,
+    "total_reclaimed_mb": 0.0,
+    "stored_media_mb": 0.0
+  },
+  "fingerprints": [],
+  "recent_publications": []
+}

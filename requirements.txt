@@ -1,0 +1,24 @@
+# TURATH-SWARM OS — Production Dependencies (Python 3.11+)
+playwright>=1.48.0
+playwright-stealth>=1.0.6
+yt-dlp>=2024.10.22
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+websockets>=13.1
+faster-whisper>=1.1.0
+librosa>=0.10.2
+soundfile>=0.12.1
+pydub>=0.25.1
+apscheduler>=3.10.4
+httpx[http2]>=0.27.2
+pillow>=10.4.0
+numpy>=1.26.4
+scipy>=1.13.1
+silero-vad>=5.1.2
+onnxruntime>=1.19.0
+pydantic>=2.9.0
+python-dotenv>=1.0.1
+aiofiles>=24.1.0
+arabic-reshaper>=3.0.0
+python-bidi>=0.6.0
+psutil>=6.0.0

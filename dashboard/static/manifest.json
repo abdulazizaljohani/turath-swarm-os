@@ -1,0 +1,21 @@
+{
+  "name": "TURATH-SWARM OS — مصنع التراث الساخر",
+  "short_name": "TURATH OS",
+  "description": "غرفة القيادة الذاتية لمصنع غزو التراث الساخر عبر الأندرويد 24/7",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1012",
+  "theme_color": "#0f1012",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

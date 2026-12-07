@@ -1,0 +1,23 @@
+# One-Click Render.com Cloud Deployment Blueprint for TURATH-SWARM OS
+services:
+  - type: web
+    name: turath-swarm-os
+    runtime: docker
+    plan: standard
+    autoDeploy: true
+    healthCheckPath: /api/health
+    disk:
+      name: turath-data
+      mountPath: /app/data
+      sizeGB: 20
+    envVars:
+      - key: APP_ACCESS_PIN
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ALLOWED_CHAT_IDS
+        sync: false
+      - key: FAL_KEY
+        sync: false

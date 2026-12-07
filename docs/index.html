@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1012" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>TURATH-SWARM — غرفة قيادة GitHub السحابية (صفر مساحة)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1012;
+      --surface: #17191d;
+      --elev: #1f2228;
+      --line: rgba(242, 239, 233, 0.09);
+      --ink: #f2efe9;
+      --muted: #9e998f;
+      --brass: #d6a44c;
+      --green: #24a96c;
+      --red: #df5454;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--bg); color: var(--ink);
+      font-family: "Cairo", "Segoe UI", sans-serif; line-height: 1.55;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 16px; }
+    .hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(145deg, #d6a44c, #9b6c22); color: #12100d;
+      display: grid; place-items: center; font-weight: 800;
+    }
+    h1 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 0.98rem; font-weight: 800; }
+    .card p { margin: 0 0 12px; font-size: 0.82rem; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .kpi { background: var(--elev); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .kpi strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .green { color: var(--green); }
+    .brass { color: var(--brass); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--elev); color: var(--ink); font-family: inherit; font-size: 0.86rem;
+    }
+    .btn {
+      padding: 10px 16px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--elev); color: var(--ink); font-family: inherit; font-weight: 700;
+      font-size: 0.86rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--brass); color: #14110b; border-color: transparent; }
+    .btn-green { background: rgba(36, 169, 108, 0.16); color: var(--green); border-color: rgba(36, 169, 108, 0.35); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .pub-item {
+      padding: 12px; border-radius: 10px; background: var(--elev); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(36, 169, 108, 0.16); color: var(--green);
+    }
+    .pill-warn { background: rgba(214, 164, 76, 0.15); color: var(--brass); }
+    a { color: var(--brass); text-decoration: none; font-weight: 700; }
+    .toast {
+      position: fixed; bottom: 18px; left: 18px; right: 18px; max-width: 440px; margin: 0 auto;
+      padding: 11px 14px; border-radius: 10px; background: var(--elev); border: 1px solid var(--brass);
+      text-align: center; font-size: 0.84rem; font-weight: 700; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div class="logo">
+        <div class="mark">TS</div>
+        <div>
+          <h1>TURATH-SWARM — السحابة عبر GitHub</h1>
+          <div class="sub">ينشر في تيك توك ← يوتيوب Shorts ← إنستغرام Reels ثم يحذف الملفات فوراً (0MB مساحة)</div>
+        </div>
+      </div>
+      <span class="pill">مساحة التخزين المحتفظ بها: 0.0 MB</span>
+    </header>
+
+    <section class="card">
+      <h2>إحصائيات المصنع السحابي المباشرة</h2>
+      <p>يتم الحذف التلقائي لكل فيديو وصوت ومشهد فور انتهاء النشر في المنصات الثلاث.</p>
+      <div class="kpis">
+        <div class="kpi"><span>إجمالي المُنتَج</span><strong id="st-produced" class="brass">0</strong></div>
+        <div class="kpi"><span>تيك توك (#1)</span><strong id="st-tt" class="green">0</strong></div>
+        <div class="kpi"><span>يوتيوب Shorts (#2)</span><strong id="st-yt" class="green">0</strong></div>
+        <div class="kpi"><span>إنستغرام Reels (#3)</span><strong id="st-ig" class="green">0</strong></div>
+        <div class="kpi"><span>المساحة المحرّرة بالحذف</span><strong id="st-reclaimed">0 MB</strong></div>
+        <div class="kpi"><span>المحتفظ به على GitHub</span><strong class="green">0.0 MB</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>إطلاق فوري أو تعديل حر من جوالك الأندرويد (GitHub Actions)</h2>
+      <p>المصنع يعمل تلقائياً كل 30 دقيقة 24/7 — ويمكنك هنا إطلاق حلقة فورية أو فرض لهجة أو عنوان أو كلمات مخصصة متى أردت.</p>
+
+      <div class="grid2" style="margin-bottom:10px;">
+        <div>
+          <label for="gh-repo">مستودع GitHub (owner/repo)</label>
+          <input id="gh-repo" dir="ltr" placeholder="username/turath-swarm-os" />
+        </div>
+        <div>
+          <label for="gh-token">رمز GitHub PAT (يُحفظ في متصفح جوالك فقط)</label>
+          <input id="gh-token" type="password" dir="ltr" placeholder="ghp_... أو github_pat_..." />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="in-region">اللهجة العربية (قواعد Suno الصارمة)</label>
+          <select id="in-region">
+            <option value="auto">تدوير تلقائي بين اللهجات السبع</option>
+            <option value="saudi_gulf">1. السعودية والخليجية (نجدي/خليجي/حجازي/جنوبي)</option>
+            <option value="yemeni">2. اليمنية (صنعاني/حضرمي/لحجي/تهامي)</option>
+            <option value="iraqi">3. العراقية (مقام/بستة/چ و گ)</option>
+            <option value="levantine">4. الشامية (مدني/بدوي)</option>
+            <option value="egyptian">5. المصرية (قاهري/صعيدي)</option>
+            <option value="maghrebi">6. المغاربية (تسكين الأوائل و گ)</option>
+            <option value="classical_fusha">7. العربية الفصحى (تشكيل كامل إجباري)</option>
+          </select>
+        </div>
+        <div>
+          <label for="in-style">النمط البصري الكوميدي</label>
+          <select id="in-style">
+            <option value="auto">روليت تلقائي (6 أنماط)</option>
+            <option value="pixar_3d_satire">كرتون 3D بيكسار ساخر</option>
+            <option value="arabic_2d_caricature">كاريكاتير عربي 2D</option>
+            <option value="claymation_comedy">صلصال Claymation</option>
+            <option value="dramatic_comedy_anime">أنمي كوميدي مبالغ</option>
+            <option value="deadpan_live_action">تمثيل واقعي Deadpan</option>
+            <option value="retro_vhs_comedy">كوميديا VHS ثمانينات</option>
+          </select>
+        </div>
+        <div>
+          <label for="in-count">عدد الفيديوهات لكل عامل</label>
+          <select id="in-count">
+            <option value="1">1 فيديو</option>
+            <option value="2">2 فيديو</option>
+            <option value="3">3 فيديوهات</option>
+            <option value="4">4 فيديوهات</option>
+          </select>
+        </div>
+        <div>
+          <label for="in-mode">وضع الفيديو</label>
+          <select id="in-mode">
+            <option value="zero_cost_25d">Zero-Cost 2.5D ($0)</option>
+            <option value="hybrid_hook_25d">Hybrid Hook + 2.5D</option>
+            <option value="turbo_api">Turbo API (LTX-2)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label for="in-title">عنوان مخصص اختياري (اتركه فارغاً للتلقائي)</label>
+        <input id="in-title" placeholder="مثال: قصيدة نبطية في رثاء الميكروويف 😂☕" />
+      </div>
+      <div style="margin-top:10px;">
+        <label for="in-lyrics">كلمات مخصصة اختيارية (اتركها فارغة للتأليف التلقائي بـ Gemini)</label>
+        <textarea id="in-lyrics" rows="3" placeholder="اكتب الأبيات هنا إذا أردت التدخل يدوياً..."></textarea>
+      </div>
+
+      <div class="row">
+        <button id="btn-launch" class="btn btn-primary" type="button">إطلاق الإنتاج والنشر والحذف الآن 🚀</button>
+        <button id="btn-dry" class="btn" type="button">تشغيل اختباري (Dry Run)</button>
+        <button id="btn-refresh" class="btn btn-green" type="button">تحديث السجل والعمليات</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>آخر العمليات الجارية على GitHub Actions</h2>
+      <div id="runs-list"><div class="sub">أدخل اسم المستودع والرمز واضغط "تحديث السجل والعمليات" لعرض المهام الحية.</div></div>
+    </section>
+
+    <section class="card">
+      <h2>آخر المنشورات الحية (تم حذف ملفاتها من GitHub فوراً بعد النشر)</h2>
+      <div id="pubs-list"><div class="sub">جاري تحميل سجل المنشورات...</div></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => (t.style.display = "none"), 3500);
+    }
+
+    // Auto-detect owner/repo when hosted on GitHub Pages (owner.github.io/repo/)
+    const hostParts = location.hostname.split(".");
+    const pathParts = location.pathname.split("/").filter(Boolean);
+    const guessedRepo =
+      hostParts.length >= 3 && hostParts[1] === "github" && pathParts.length >= 1
+        ? `${hostParts[0]}/${pathParts[0]}`
+        : "";
+
+    $("gh-repo").value = localStorage.getItem("turath_gh_repo") || guessedRepo;
+    $("gh-token").value = localStorage.getItem("turath_gh_token") || "";
+
+    function saveCreds() {
+      localStorage.setItem("turath_gh_repo", $("gh-repo").value.trim());
+      localStorage.setItem("turath_gh_token", $("gh-token").value.trim());
+    }
+
+    async function loadLedger() {
+      try {
+        const res = await fetch(`./state/ledger.json?t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const s = data.stats || {};
+        $("st-produced").textContent = s.total_produced || 0;
+        $("st-tt").textContent = s.total_published_tiktok || 0;
+        $("st-yt").textContent = s.total_published_youtube || 0;
+        $("st-ig").textContent = s.total_published_instagram || 0;
+        $("st-reclaimed").textContent = `${Number(s.total_reclaimed_mb || 0).toFixed(1)} MB`;
+
+        const pubs = data.recent_publications || [];
+        if (!pubs.length) {
+          $("pubs-list").innerHTML = `<div class="sub">لا توجد منشورات مسجّلة بعد — اضغط "إطلاق الإنتاج والنشر والحذف الآن" لبدء أول دفعة!</div>`;
+          return;
+        }
+        $("pubs-list").innerHTML = pubs
+          .map((p) => {
+            const links = Object.entries(p.links || {})
+              .map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener">${k} ↗</a>`)
+              .join(" • ");
+            return `<div class="pub-item">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong>${p.title || p.job_id}</strong>
+                <span class="pill">حُذف محلياً (${p.reclaimed_mb || 0}MB) ✓</span>
+              </div>
+              <div class="sub">${p.region} • ${p.visual_style} • ${p.duration_sec}ث • ${(p.published_at || "").replace("T", " ").slice(0, 16)}</div>
+              <div>${links || '<span class="pill pill-warn">تم التحقق والتنظيف (أضف مفاتيح المنصات في Secrets للنشر الحي)</span>'}</div>
+            </div>`;
+          })
+          .join("");
+      } catch (_) {}
+    }
+
+    async function loadRuns() {
+      const repo = $("gh-repo").value.trim();
+      const tok = $("gh-token").value.trim();
+      if (!repo) return;
+      const headers = { Accept: "application/vnd.github+json" };
+      if (tok) headers.Authorization = `Bearer ${tok}`;
+      try {
+        const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=6`, { headers });
+        if (!r.ok) return;
+        const j = await r.json();
+        const runs = j.workflow_runs || [];
+        $("runs-list").innerHTML = runs.length
+          ? runs
+              .map(
+                (x) => `<div class="pub-item">
+                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <strong>${x.name}</strong>
+                    <span class="pill ${x.status === "completed" ? "" : "pill-warn"}">${x.conclusion || x.status}</span>
+                  </div>
+                  <div class="sub"><a href="${x.html_url}" target="_blank" rel="noopener">عرض التفاصيل على GitHub ↗</a> • ${(x.created_at || "").replace("T", " ").slice(0, 16)}</div>
+                </div>`
+              )
+              .join("")
+          : `<div class="sub">لا توجد عمليات مسجلة بعد.</div>`;
+      } catch (_) {}
+    }
+
+    async function triggerRun(dryRun) {
+      saveCreds();
+      const repo = $("gh-repo").value.trim();
+      const tok = $("gh-token").value.trim();
+      if (!repo || !tok) {
+        toast("أدخل اسم المستودع (owner/repo) ورمز GitHub PAT أولاً");
+        return;
+      }
+      try {
+        const r = await fetch(
+          `https://api.github.com/repos/${repo}/actions/workflows/turath_swarm_autopilot.yml/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${tok}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: {
+                videos_per_worker: $("in-count").value,
+                region: $("in-region").value,
+                visual_style: $("in-style").value,
+                video_mode: $("in-mode").value,
+                custom_title: $("in-title").value.trim(),
+                custom_lyrics: $("in-lyrics").value.trim(),
+                dry_run: Boolean(dryRun),
+              },
+            }),
+          }
+        );
+        if (r.status === 204) {
+          toast("🚀 تم إطلاق السرب على GitHub Actions بنجاح! سينشر ويحذف الملفات تلقائياً.");
+          setTimeout(loadRuns, 3000);
+        } else {
+          const err = await r.text();
+          toast("تعذر التشغيل: " + err.slice(0, 120));
+        }
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    $("btn-launch").addEventListener("click", () => triggerRun(false));
+    $("btn-dry").addEventListener("click", () => triggerRun(true));
+    $("btn-refresh").addEventListener("click", () => {
+      saveCreds();
+      loadLedger();
+      loadRuns();
+      toast("تم تحديث السجل والعمليات");
+    });
+
+    loadLedger();
+    loadRuns();
+  </script>
+</body>
+</html>

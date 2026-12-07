@@ -1,0 +1,11 @@
+{
+  "name": "TURATH-SWARM GitHub Studio",
+  "short_name": "TURATH GH",
+  "description": "التحكم السحابي المباشر من الأندرويد في مصنع TURATH-SWARM على GitHub بصفر مساحة تخزين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1012",
+  "theme_color": "#0f1012"
+}

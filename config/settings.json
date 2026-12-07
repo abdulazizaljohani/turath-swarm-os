@@ -1,0 +1,193 @@
+{
+  "system": {
+    "name": "TURATH-SWARM OS",
+    "version": "2.0.0",
+    "autopilot_enabled": false,
+    "daily_target_videos": 150,
+    "concurrent_workers": 8,
+    "max_workers": 12,
+    "min_workers": 5,
+    "dashboard_host": "0.0.0.0",
+    "dashboard_port": 8080,
+    "timezone": "Asia/Riyadh",
+    "zero_storage_auto_purge": true,
+    "cleanup_temp_after_publish": true,
+    "temp_retention_hours": 12,
+    "watchdog_interval_sec": 30,
+    "worker_stale_timeout_sec": 300
+  },
+  "cloud": {
+    "public_url": "",
+    "access_pin": "",
+    "publish_grace_window_sec": 0,
+    "auto_send_telegram_director_cards": true
+  },
+  "mobile": {
+    "pwa_enabled": true,
+    "telegram_bot_enabled": true,
+    "telegram_send_preview_videos": true,
+    "android_termux_max_workers": 3,
+    "novnc_login_url": ""
+  },
+  "invariants": {
+    "min_duration_sec": 38.0,
+    "target_duration_sec": 46.0,
+    "max_duration_sec": 55.0,
+    "hard_cap_duration_sec": 58.0,
+    "max_vocal_onset_sec": 0.3,
+    "critic_max_vocal_onset_sec": 0.4,
+    "fade_in_ms": 35,
+    "target_lufs": -14.0,
+    "max_lyric_overlap_ratio": 0.05,
+    "output_width": 1080,
+    "output_height": 1920,
+    "output_fps": 30,
+    "watermark_crop_ratio": 0.06
+  },
+  "heritage_regions": {
+    "saudi_gulf": {
+      "label_ar": "التراث السعودي والخليجي (نجدي/خليجي/حجازي/جنوبي)",
+      "priority": 1,
+      "weight": 0.32,
+      "min_seeds": 160
+    },
+    "yemeni": {
+      "label_ar": "التراث اليمني (صنعاني/حضرمي/لحجي/تهامي)",
+      "priority": 2,
+      "weight": 0.18,
+      "min_seeds": 90
+    },
+    "iraqi": {
+      "label_ar": "التراث العراقي (مقام/بستة/ريفي)",
+      "priority": 3,
+      "weight": 0.12,
+      "min_seeds": 65
+    },
+    "levantine": {
+      "label_ar": "التراث الشامي (قدود/عتابا/دلعونا/بدوي)",
+      "priority": 4,
+      "weight": 0.1,
+      "min_seeds": 55
+    },
+    "egyptian": {
+      "label_ar": "التراث المصري (قاهري/صعيدي/موال)",
+      "priority": 5,
+      "weight": 0.1,
+      "min_seeds": 50
+    },
+    "maghrebi": {
+      "label_ar": "التراث المغاربي (مالوف/أندلسي/شعبي)",
+      "priority": 6,
+      "weight": 0.08,
+      "min_seeds": 40
+    },
+    "classical_fusha": {
+      "label_ar": "التراث العربي الفصيح (موشحات وقصائد فصيحة)",
+      "priority": 7,
+      "weight": 0.1,
+      "min_seeds": 40
+    }
+  },
+  "visual_styles": {
+    "pixar_3d_satire": {
+      "label_ar": "كرتون 3D بأسلوب بيكسار ساخر",
+      "weight": 1.0,
+      "enabled": true
+    },
+    "arabic_2d_caricature": {
+      "label_ar": "كاريكاتير عربي 2D ساخر",
+      "weight": 1.0,
+      "enabled": true
+    },
+    "claymation_comedy": {
+      "label_ar": "أنيميشن صلصال طريف (Claymation)",
+      "weight": 1.0,
+      "enabled": true
+    },
+    "dramatic_comedy_anime": {
+      "label_ar": "أنمي ياباني مبالغ في الدراما الكوميدية",
+      "weight": 1.0,
+      "enabled": true
+    },
+    "deadpan_live_action": {
+      "label_ar": "تمثيل سينمائي واقعي ساخر (Deadpan)",
+      "weight": 1.0,
+      "enabled": true
+    },
+    "retro_vhs_comedy": {
+      "label_ar": "كوميديا تلفزيون الثمانينات والتسعينات (VHS)",
+      "weight": 1.0,
+      "enabled": true
+    }
+  },
+  "production": {
+    "video_mode": "hybrid_hook_25d",
+    "available_video_modes": [
+      "zero_cost_25d",
+      "hybrid_hook_25d",
+      "full_ai_video",
+      "turbo_api"
+    ],
+    "audio_engine_priority": [
+      "suno_v6",
+      "ace_step",
+      "diffrhythm",
+      "lyria3",
+      "minimax_music",
+      "udio"
+    ],
+    "suno_parallel_tabs": 3,
+    "image_engine_priority": [
+      "nano_banana_2",
+      "qwen_image",
+      "pollinations",
+      "flux_free"
+    ],
+    "free_video_pool_priority": [
+      "google_flow",
+      "qwen_wan3",
+      "imagine_art",
+      "meta_vibes"
+    ],
+    "turbo_api_model": "fal-ai/ltx-2-19b/text-to-video",
+    "turbo_api_cost_per_sec": 0.0018,
+    "scenes_per_video": 10,
+    "hook_motion_duration_sec": 5.0,
+    "subtitle_font": "Cairo-Bold.ttf",
+    "sfx_volume_db": -20.0
+  },
+  "gemini": {
+    "model": "gemini-2.5-flash",
+    "vision_model": "gemini-2.5-flash",
+    "image_model": "gemini-2.5-flash-image",
+    "batch_size": 5,
+    "use_ai_ultra_browser_fallback": true,
+    "temperature": 0.85
+  },
+  "fleet_publisher": {
+    "platform_priority": [
+      "tiktok",
+      "youtube_shorts",
+      "instagram_reels"
+    ],
+    "default_daily_cap_per_account": 8,
+    "min_interval_minutes": 45,
+    "max_interval_minutes": 115,
+    "arabic_peak_hours_utc3": [
+      13,
+      14,
+      15,
+      16,
+      19,
+      20,
+      21,
+      22,
+      23,
+      0,
+      1
+    ],
+    "enable_anti_duplicate_mutation": true,
+    "human_jitter_sec_min": 2.5,
+    "human_jitter_sec_max": 7.5
+  }
+}

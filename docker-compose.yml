@@ -1,0 +1,33 @@
+services:
+  turath-swarm:
+    build: .
+    container_name: turath_swarm_os
+    restart: always
+    shm_size: "2gb"
+    env_file:
+      - .env
+    ports:
+      - "8080:8080" # Android PWA Director Studio
+      - "6080:6080" # noVNC Remote Login Browser (1-time login from Android Chrome)
+    volumes:
+      - ./data:/app/data
+      - ./profiles:/app/profiles
+      - ./config:/app/config
+      - ./assets:/app/assets
+
+  # Automatic Free Encrypted HTTPS Tunnel -> opens your Cloud Studio directly on your Android phone anywhere!
+  cloudflared-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: turath_https_tunnel
+    restart: always
+    depends_on:
+      - turath-swarm
+    volumes:
+      - ./data:/data
+    command:
+      - tunnel
+      - --no-autoupdate
+      - --logfile
+      - /data/cloudflared.log
+      - --url
+      - http://turath-swarm:8080

@@ -1,9 +1,9 @@
-name: TURATH-SWARM OS — 24/7 Zero-Storage Autonomous Factory
+name: TURATH-SWARM OS — Daily Peak-Hours Autonomous Factory
 
 on:
-  # Runs automatically every 30 minutes 24/7 (48 waves/day x parallel workers -> up to 150-200+ videos/day!)
+  # 3 prime daily slots in Arabic peak hours: 14:00, 20:00, 23:00 Saudi time (11:00, 17:00, 20:00 UTC)
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 11,17,20 * * *"
 
   # Instant manual/Director trigger directly from Android Phone (GitHub Pages App or GitHub Mobile!)
   workflow_dispatch:
@@ -81,27 +81,44 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Increase to [1, 2, 3, 4] for 100-300 videos/day parallel cloud swarming!
-        worker: [1, 2]
+        # 1 worker x 3 daily peak slots = 3 videos/day (~30 Suno credits/day). Increase to [1, 2] if needed.
+        worker: [1]
 
     steps:
+      - name: Check Automation Readiness (Skip Scheduled Run Cleanly Until GEMINI_API_KEYS Is Added)
+        id: preflight
+        env:
+          HAS_GEMINI: ${{ secrets.GEMINI_API_KEYS != '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$HAS_GEMINI" != "true" ] && [ "$EVENT_NAME" = "schedule" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "⏸️ بانتظار إضافة GEMINI_API_KEYS في GitHub Secrets لتفعيل الإنتاج والنشر اليومي التلقائي."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout TURATH-SWARM OS
+        if: steps.preflight.outputs.skip != 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
       - name: Install FFmpeg + Arabic HarfBuzz/libass
+        if: steps.preflight.outputs.skip != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libass-dev libsndfile1 fonts-hosny-amiri
 
       - name: Setup Python 3.12
+        if: steps.preflight.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
 
       - name: Install Dependencies
+        if: steps.preflight.outputs.skip != 'true'
         run: |
           pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet -r requirements.txt
@@ -110,6 +127,7 @@ jobs:
           fi
 
       - name: Produce, QA, Publish (TikTok → YouTube → Instagram) & Auto-Delete All Media (0MB Stored)
+        if: steps.preflight.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
@@ -120,6 +138,9 @@ jobs:
           LYRIA_API_KEY: ${{ secrets.LYRIA_API_KEY }}
           UDIO_AUTH_TOKEN: ${{ secrets.UDIO_AUTH_TOKEN }}
           SUNO_COOKIES_JSON: ${{ secrets.SUNO_COOKIES_JSON }}
+          SUNO_API_KEY: ${{ secrets.SUNO_API_KEY }}
+          SUNO_API_BASE_URL: ${{ secrets.SUNO_API_BASE_URL }}
+          SUNO_MIN_CREDITS_RESERVE: ${{ vars.SUNO_MIN_CREDITS_RESERVE || '20' }}
           TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
           TIKTOK_COOKIES_JSON: ${{ secrets.TIKTOK_COOKIES_JSON }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -151,6 +172,7 @@ jobs:
             $EXTRA_ARGS
 
       - name: Verify 0 Bytes of Media Remain & Commit Tiny Text Ledger Only (<50KB)
+        if: steps.preflight.outputs.skip != 'true'
         run: |
           rm -rf data/renders/* data/published/* data/clips/* data/seeds/* data/temp/* data/turath_swarm.db*
           git config user.name "turath-swarm-bot[bot]"

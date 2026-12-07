@@ -76,6 +76,26 @@
     }
     .pill-warn { background: rgba(214, 164, 76, 0.15); color: var(--brass); }
     a { color: var(--brass); text-decoration: none; font-weight: 700; }
+    .mini-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+      padding: 6px 11px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(214, 164, 76, 0.14); border: 1px solid rgba(214, 164, 76, 0.35); color: var(--brass);
+    }
+    .sec-group {
+      border: 1px solid var(--line); border-radius: 11px; padding: 12px;
+      background: rgba(255, 255, 255, 0.015); margin-top: 10px;
+    }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .sec-head strong { font-size: 0.88rem; }
+    .lbl-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .lbl-row label { margin-bottom: 0; }
+    .lbl-row a { font-size: 0.74rem; }
     .toast {
       position: fixed; bottom: 18px; left: 18px; right: 18px; max-width: 440px; margin: 0 auto;
       padding: 11px 14px; border-radius: 10px; background: var(--elev); border: 1px solid var(--brass);
@@ -90,7 +110,7 @@
         <div class="mark">TS</div>
         <div>
           <h1>TURATH-SWARM — السحابة عبر GitHub</h1>
-          <div class="sub">ينشر في تيك توك ← يوتيوب Shorts ← إنستغرام Reels ثم يحذف الملفات فوراً (0MB مساحة)</div>
+          <div class="sub">ينشر يومياً في أوقات الذروة: تيك توك ← يوتيوب Shorts ← إنستغرام Reels ثم يحذف الملفات فوراً (0MB مساحة)</div>
         </div>
       </div>
       <span class="pill">مساحة التخزين المحتفظ بها: 0.0 MB</span>
@@ -110,19 +130,202 @@
     </section>
 
     <section class="card">
-      <h2>إطلاق فوري أو تعديل حر من جوالك الأندرويد (GitHub Actions)</h2>
-      <p>المصنع يعمل تلقائياً كل 30 دقيقة 24/7 — ويمكنك هنا إطلاق حلقة فورية أو فرض لهجة أو عنوان أو كلمات مخصصة متى أردت.</p>
-
-      <div class="grid2" style="margin-bottom:10px;">
+      <h2>🔗 ربط التطبيق بمستودع GitHub (مطلوب لمرة واحدة)</h2>
+      <p>أدخل رمز <code>ghp_...</code> لحفظ مفاتيحك المشفّرة في GitHub وإطلاق الدفعات من جوالك.</p>
+      <div class="grid2">
         <div>
           <label for="gh-repo">مستودع GitHub (owner/repo)</label>
-          <input id="gh-repo" dir="ltr" placeholder="username/turath-swarm-os" />
+          <input id="gh-repo" dir="ltr" placeholder="abdulazizaljohani/turath-swarm-os" />
         </div>
         <div>
-          <label for="gh-token">رمز GitHub PAT (يُحفظ في متصفح جوالك فقط)</label>
+          <label for="gh-token">رمز ربط الجوال بـ GitHub (ghp_... — مطلوب لمرة واحدة لحفظ المفاتيح والتشغيل)</label>
           <input id="gh-token" type="password" dir="ltr" placeholder="ghp_... أو github_pat_..." />
+          <a href="https://github.com/settings/tokens/new?description=TURATH-SWARM-Android&scopes=repo,workflow" target="_blank" rel="noopener" class="mini-link">🔗 استخراج رمز ghp_ جاهز الصلاحيات بضغطة واحدة ↗</a>
         </div>
       </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div>
+          <h2>🔑 خزنة المفاتيح والحسابات (تُشفّر وتُحفظ مباشرة من جوالك إلى GitHub)</h2>
+          <p style="margin-bottom:0;">أدخل رمز <code>ghp_...</code> أعلاه مرة واحدة، ثم الصق هنا مفاتيحك (Gemini، Suno، تليجرام، تيك توك، يوتيوب، إنستغرام) واضغط <strong>حفظ وتشفير في GitHub</strong> — لا حاجة لفتح إعدادات GitHub المعقدة.</p>
+        </div>
+        <button id="btn-check-secrets" class="btn btn-green" type="button">فحص حالة المفاتيح 🔄</button>
+      </div>
+
+      <div class="sec-group">
+        <div class="sec-head">
+          <strong>1. التأليف والإخراج (Gemini API)</strong>
+          <span id="st-sec-GEMINI_API_KEYS" class="pill pill-warn">غير مفحوص</span>
+        </div>
+        <div class="lbl-row">
+          <label for="sec-GEMINI_API_KEYS">GEMINI_API_KEYS (يدعم عدة مفاتيح مفصولة بفاصلة)</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">استخراج مفتاح Gemini ↗</a>
+        </div>
+        <input id="sec-GEMINI_API_KEYS" type="password" dir="ltr" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="sec-group">
+        <div class="sec-head">
+          <strong>2. الغناء التراثي وحماية الرصيد (حساب Suno)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-SUNO_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
+            <span id="st-sec-SUNO_API_KEY" class="pill pill-warn">API: غير مفحوص</span>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="lbl-row">
+              <label for="sec-SUNO_COOKIES_JSON">SUNO_COOKIES_JSON (كوكيز حسابك في Suno)</label>
+              <span>
+                <a href="https://suno.com/account" target="_blank" rel="noopener">فحص رصيد وحساب Suno ↗</a>
+                •
+                <a href="https://chromewebstore.google.com/detail/cookie-editor/hlkenndednhfkekhgcdicdfddnkalmdm" target="_blank" rel="noopener">Cookie-Editor ↗</a>
+              </span>
+            </div>
+            <textarea id="sec-SUNO_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"__session",...}] أو سلسلة Cookie كاملة'></textarea>
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-SUNO_API_KEY">SUNO_API_KEY (اختياري — لمفتاح Suno API خارجي)</label>
+            </div>
+            <input id="sec-SUNO_API_KEY" type="password" dir="ltr" placeholder="sk-... (اختياري)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-group">
+        <div class="sec-head">
+          <strong>3. معاينة الفيديو وتقارير الجوال (تليجرام)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-TELEGRAM_BOT_TOKEN" class="pill pill-warn">Bot Token: غير مفحوص</span>
+            <span id="st-sec-TELEGRAM_ALLOWED_CHAT_IDS" class="pill pill-warn">Chat ID: غير مفحوص</span>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="lbl-row">
+              <label for="sec-TELEGRAM_BOT_TOKEN">TELEGRAM_BOT_TOKEN</label>
+              <a href="https://t.me/BotFather" target="_blank" rel="noopener">فتح @BotFather ↗</a>
+            </div>
+            <input id="sec-TELEGRAM_BOT_TOKEN" type="password" dir="ltr" placeholder="123456:ABC-DEF..." />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-TELEGRAM_ALLOWED_CHAT_IDS">TELEGRAM_ALLOWED_CHAT_IDS</label>
+            </div>
+            <input id="sec-TELEGRAM_ALLOWED_CHAT_IDS" dir="ltr" placeholder="486526460 — محفوظ مسبقاً" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-group">
+        <div class="sec-head">
+          <strong>4. تيك توك — الأولوية #1</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-TIKTOK_ACCESS_TOKEN" class="pill pill-warn">API: غير مفحوص</span>
+            <span id="st-sec-TIKTOK_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="lbl-row">
+              <label for="sec-TIKTOK_ACCESS_TOKEN">TIKTOK_ACCESS_TOKEN (الرسمي)</label>
+              <a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">بوابة مطوري تيك توك ↗</a>
+            </div>
+            <input id="sec-TIKTOK_ACCESS_TOKEN" type="password" dir="ltr" placeholder="act...." />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-TIKTOK_COOKIES_JSON">أو TIKTOK_COOKIES_JSON</label>
+              <a href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">TikTok Studio ↗</a>
+            </div>
+            <textarea id="sec-TIKTOK_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-group">
+        <div class="sec-head">
+          <strong>5. يوتيوب Shorts — الأولوية #2</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-YOUTUBE_CLIENT_ID" class="pill pill-warn">Client ID: غير مفحوص</span>
+            <span id="st-sec-YOUTUBE_CLIENT_SECRET" class="pill pill-warn">Secret: غير مفحوص</span>
+            <span id="st-sec-YOUTUBE_REFRESH_TOKEN" class="pill pill-warn">Refresh: غير مفحوص</span>
+            <span id="st-sec-YOUTUBE_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="lbl-row">
+              <label for="sec-YOUTUBE_CLIENT_ID">YOUTUBE_CLIENT_ID</label>
+              <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3 ↗</a>
+            </div>
+            <input id="sec-YOUTUBE_CLIENT_ID" type="password" dir="ltr" placeholder="...apps.googleusercontent.com" />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-YOUTUBE_CLIENT_SECRET">YOUTUBE_CLIENT_SECRET</label>
+            </div>
+            <input id="sec-YOUTUBE_CLIENT_SECRET" type="password" dir="ltr" placeholder="GOCSPX-..." />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-YOUTUBE_REFRESH_TOKEN">YOUTUBE_REFRESH_TOKEN</label>
+              <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noopener">OAuth Playground ↗</a>
+            </div>
+            <input id="sec-YOUTUBE_REFRESH_TOKEN" type="password" dir="ltr" placeholder="1//0..." />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-YOUTUBE_COOKIES_JSON">أو YOUTUBE_COOKIES_JSON</label>
+            </div>
+            <textarea id="sec-YOUTUBE_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"SAPISID",...}]'></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-group">
+        <div class="sec-head">
+          <strong>6. إنستغرام Reels — الأولوية #3</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-IG_ACCESS_TOKEN" class="pill pill-warn">Token: غير مفحوص</span>
+            <span id="st-sec-IG_USER_ID" class="pill pill-warn">User ID: غير مفحوص</span>
+            <span id="st-sec-INSTAGRAM_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="lbl-row">
+              <label for="sec-IG_ACCESS_TOKEN">IG_ACCESS_TOKEN (Meta Graph API)</label>
+              <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Meta Graph Explorer ↗</a>
+            </div>
+            <input id="sec-IG_ACCESS_TOKEN" type="password" dir="ltr" placeholder="EAAG..." />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-IG_USER_ID">IG_USER_ID (رقم حساب الأعمال)</label>
+            </div>
+            <input id="sec-IG_USER_ID" dir="ltr" placeholder="178414..." />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-INSTAGRAM_COOKIES_JSON">أو INSTAGRAM_COOKIES_JSON</label>
+            </div>
+            <textarea id="sec-INSTAGRAM_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="btn-save-secrets" class="btn btn-primary" type="button">حفظ وتشفير في GitHub 🔐</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>إطلاق فوري أو تعديل حر من جوالك الأندرويد (GitHub Actions)</h2>
+      <p>المصنع يعمل تلقائياً في 3 أوقات ذروة يومية بتوقيت السعودية (2:00 ظهراً، 8:00 مساءً، 11:00 مساءً) — ويمكنك هنا إطلاق حلقة فورية أو فرض لهجة أو عنوان أو كلمات مخصصة متى أردت.</p>
 
       <div class="grid2">
         <div>
@@ -197,14 +400,17 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script>
+  <script type="module">
+    import nacl from "https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/+esm";
+    import blake from "https://cdn.jsdelivr.net/npm/blakejs@1.2.1/+esm";
+
     const $ = (id) => document.getElementById(id);
     function toast(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(t._tm);
-      t._tm = setTimeout(() => (t.style.display = "none"), 3500);
+      t._tm = setTimeout(() => (t.style.display = "none"), 4000);
     }
 
     // Auto-detect owner/repo when hosted on GitHub Pages (owner.github.io/repo/)
@@ -221,6 +427,156 @@
     function saveCreds() {
       localStorage.setItem("turath_gh_repo", $("gh-repo").value.trim());
       localStorage.setItem("turath_gh_token", $("gh-token").value.trim());
+    }
+
+    const SECRET_NAMES = [
+      "GEMINI_API_KEYS",
+      "SUNO_COOKIES_JSON",
+      "SUNO_API_KEY",
+      "TELEGRAM_BOT_TOKEN",
+      "TELEGRAM_ALLOWED_CHAT_IDS",
+      "TIKTOK_ACCESS_TOKEN",
+      "TIKTOK_COOKIES_JSON",
+      "YOUTUBE_CLIENT_ID",
+      "YOUTUBE_CLIENT_SECRET",
+      "YOUTUBE_REFRESH_TOKEN",
+      "YOUTUBE_COOKIES_JSON",
+      "IG_ACCESS_TOKEN",
+      "IG_USER_ID",
+      "INSTAGRAM_COOKIES_JSON",
+    ];
+
+    function bytesToBase64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function sealForGitHub(plainText, base64PubKey) {
+      const pubKey = base64ToBytes(base64PubKey);
+      const msgBytes = new TextEncoder().encode(plainText);
+      const kp = nacl.box.keyPair();
+      const nonceInput = new Uint8Array(64);
+      nonceInput.set(kp.publicKey, 0);
+      nonceInput.set(pubKey, 32);
+      const nonce = blake.blake2b(nonceInput, null, 24);
+      const cipher = nacl.box(msgBytes, nonce, pubKey, kp.secretKey);
+      const sealed = new Uint8Array(32 + cipher.length);
+      sealed.set(kp.publicKey, 0);
+      sealed.set(cipher, 32);
+      return bytesToBase64(sealed);
+    }
+
+    async function refreshSecretStatuses() {
+      const repo = $("gh-repo").value.trim();
+      const tok = $("gh-token").value.trim();
+      if (!repo || !tok) return;
+      try {
+        const r = await fetch(`https://api.github.com/repos/${repo}/actions/secrets?per_page=100`, {
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${tok}`,
+          },
+        });
+        if (!r.ok) {
+          if (r.status === 401 || r.status === 403) {
+            toast("تأكد أن رمز ghp_ يملك صلاحية repo لقراءة وحفظ المفاتيح");
+          }
+          return;
+        }
+        const data = await r.json();
+        const existing = new Set((data.secrets || []).map((s) => s.name));
+        for (const name of SECRET_NAMES) {
+          const badge = $(`st-sec-${name}`);
+          if (!badge) continue;
+          const prefix = badge.textContent.includes(":") ? badge.textContent.split(":")[0] + ": " : "";
+          if (existing.has(name)) {
+            badge.className = "pill";
+            badge.textContent = `${prefix}✅ محفوظ في GitHub`;
+          } else {
+            badge.className = "pill pill-warn";
+            badge.textContent = `${prefix}⚪ غير مضاف`;
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function saveVaultSecrets() {
+      saveCreds();
+      const repo = $("gh-repo").value.trim();
+      const tok = $("gh-token").value.trim();
+      if (!repo || !tok) {
+        toast("أدخل مستودع GitHub ورمز ghp_... أولاً من القسم أعلاه");
+        return;
+      }
+
+      const entries = [];
+      for (const name of SECRET_NAMES) {
+        const el = $(`sec-${name}`);
+        if (!el) continue;
+        const val = el.value.trim();
+        if (val) entries.push([name, val, el]);
+      }
+      if (!entries.length) {
+        toast("أدخل مفتاحاً واحداً على الأقل قبل الحفظ");
+        return;
+      }
+
+      const btn = $("btn-save-secrets");
+      btn.disabled = true;
+      btn.textContent = "جاري التشفير والحفظ في GitHub...";
+      try {
+        const pkResp = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/public-key`, {
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${tok}`,
+          },
+        });
+        if (!pkResp.ok) {
+          const err = await pkResp.text();
+          toast("تعذر جلب مفتاح التشفير: " + err.slice(0, 120));
+          return;
+        }
+        const { key_id, key } = await pkResp.json();
+
+        let savedCount = 0;
+        for (const [name, val, el] of entries) {
+          const encrypted_value = sealForGitHub(val, key);
+          const putResp = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/${name}`, {
+            method: "PUT",
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${tok}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ encrypted_value, key_id }),
+          });
+          if (!putResp.ok) {
+            const err = await putResp.text();
+            toast(`فشل حفظ ${name}: ${err.slice(0, 110)}`);
+            return;
+          }
+          el.value = "";
+          savedCount++;
+        }
+
+        toast(`✅ تم تشفير وحفظ ${savedCount} مفتاح في GitHub Secrets بنجاح!`);
+        await refreshSecretStatuses();
+      } catch (e) {
+        toast("خطأ أثناء التشفير أو الإرسال: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ وتشفير في GitHub 🔐";
+      }
     }
 
     async function loadLedger() {
@@ -251,7 +607,7 @@
                 <span class="pill">حُذف محلياً (${p.reclaimed_mb || 0}MB) ✓</span>
               </div>
               <div class="sub">${p.region} • ${p.visual_style} • ${p.duration_sec}ث • ${(p.published_at || "").replace("T", " ").slice(0, 16)}</div>
-              <div>${links || '<span class="pill pill-warn">تم التحقق والتنظيف (أضف مفاتيح المنصات في Secrets للنشر الحي)</span>'}</div>
+              <div>${links || '<span class="pill pill-warn">تم التحقق والتنظيف (أضف مفاتيح المنصات في الخزنة أعلاه للنشر الحي)</span>'}</div>
             </div>`;
           })
           .join("");
@@ -329,17 +685,35 @@
       }
     }
 
+    $("gh-token").addEventListener("change", () => {
+      saveCreds();
+      refreshSecretStatuses();
+      loadRuns();
+    });
+    $("gh-repo").addEventListener("change", () => {
+      saveCreds();
+      refreshSecretStatuses();
+      loadRuns();
+    });
+    $("btn-check-secrets").addEventListener("click", () => {
+      saveCreds();
+      refreshSecretStatuses();
+      toast("تم فحص حالة المفاتيح في GitHub");
+    });
+    $("btn-save-secrets").addEventListener("click", saveVaultSecrets);
     $("btn-launch").addEventListener("click", () => triggerRun(false));
     $("btn-dry").addEventListener("click", () => triggerRun(true));
     $("btn-refresh").addEventListener("click", () => {
       saveCreds();
       loadLedger();
       loadRuns();
+      refreshSecretStatuses();
       toast("تم تحديث السجل والعمليات");
     });
 
     loadLedger();
     loadRuns();
+    refreshSecretStatuses();
   </script>
 </body>
 </html>

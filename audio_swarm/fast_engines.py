@@ -294,11 +294,94 @@ class LyriaMiniMaxUdioFallback:
 
 class LocalHeritageDSPTransformer:
     """
-    Zero-cost local DSP voice-transforming heritage cover synthesizer.
-    Separates harmonic & percussive stems of the heritage seed, applies pitch/formant voice
-    transformation + Arabian Maqam rhythmic accompaniment with immediate vocal-band energy at 0.0s.
-    Ensures local autonomous operation and end-to-end verification even without external API keys.
+    Zero-cost unlimited Arabic Shaila / Maqam vocal + DSP synthesizer.
+    Uses regional male neural Arabic voices (edge-tts) with studio Shaila reverb + chorus warmth,
+    blended over Maqam oud/daf rhythmic accompaniment with immediate 0.00s vocal onset.
+    Falls back cleanly to pure-DSP synthesis in offline verification mode.
     """
+
+    _REGION_VOICES = {
+        "saudi_gulf": "ar-SA-HamedNeural",
+        "yemeni": "ar-YE-SalehNeural",
+        "iraqi": "ar-IQ-BasselNeural",
+        "levantine": "ar-SY-LaithNeural",
+        "egyptian": "ar-EG-ShakirNeural",
+        "maghrebi": "ar-DZ-IsmaelNeural",
+        "classical_fusha": "ar-SA-HamedNeural",
+    }
+
+    def _synthesize_neural_arabic_vocals_sync(
+        self, script: ScriptPackage, target_dur: float, sr: int
+    ) -> Optional[np.ndarray]:
+        lines = [ln.strip() for ln in (script.display_lyric_lines or script.lyric_lines or []) if ln.strip()]
+        text = " ، ".join(lines)
+        if not text:
+            return None
+
+        voice = self._REGION_VOICES.get(getattr(script, "region", "saudi_gulf"), "ar-SA-HamedNeural")
+        n_samples = int(target_dur * sr)
+        tmp_mp3 = Path(settings.temp_dir if hasattr(settings, "temp_dir") else "/tmp") / f"neural_vox_{os.getpid()}_{id(script)}.mp3"
+        try:
+            import edge_tts
+
+            tmp_mp3.parent.mkdir(parents=True, exist_ok=True)
+
+            async def _gen() -> None:
+                comm = edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-2Hz")
+                await comm.save(str(tmp_mp3))
+
+            try:
+                asyncio.get_running_loop()
+                # If already inside an active event loop, run in a helper thread
+                import concurrent.futures
+
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                    pool.submit(lambda: asyncio.run(_gen())).result(timeout=45)
+            except RuntimeError:
+                asyncio.run(_gen())
+
+            if not tmp_mp3.exists() or tmp_mp3.stat().st_size < 1000:
+                return None
+
+            vox, _ = librosa.load(str(tmp_mp3), sr=sr, mono=True)
+            if len(vox) < int(0.4 * sr):
+                return None
+
+            # Trim leading silence so vocal energy enters immediately at t=0.00s
+            vox_trimmed, _ = librosa.effects.trim(vox, top_db=28)
+            if len(vox_trimmed) >= int(0.3 * sr):
+                vox = vox_trimmed
+
+            # Add Shaila studio slapback reverb (95ms + 190ms) + subtle chorus warmth
+            d1 = int(0.095 * sr)
+            d2 = int(0.190 * sr)
+            wet = np.copy(vox).astype(np.float32)
+            if len(wet) > d1:
+                wet[d1:] += 0.28 * vox[:-d1]
+            if len(wet) > d2:
+                wet[d2:] += 0.14 * vox[:-d2]
+
+            # Fit exactly to n_samples
+            if len(wet) >= n_samples:
+                fitted = wet[:n_samples]
+            else:
+                fitted = np.zeros(n_samples, dtype=np.float32)
+                fitted[: len(wet)] = wet
+                # Repeat final chorus phrase subtly near the end if shorter than target_dur
+                rem = n_samples - len(wet)
+                if rem > int(2.5 * sr):
+                    tail_phrase = wet[max(0, len(wet) - min(len(wet), rem)) :]
+                    fitted[len(wet) : len(wet) + len(tail_phrase)] = 0.72 * tail_phrase
+
+            pk = float(np.max(np.abs(fitted)))
+            if pk > 1e-6:
+                fitted = (fitted / pk) * 0.92
+            return fitted.astype(np.float32)
+        except Exception as exc:
+            logger.debug("Neural Arabic vocal synthesis skipped (%s); using pure-DSP fallback.", exc)
+            return None
+        finally:
+            tmp_mp3.unlink(missing_ok=True)
 
     def transform_sync(
         self, reference_audio: Path, script: ScriptPackage, output_path: Path, job_id: Optional[str] = None
@@ -323,7 +406,6 @@ class LocalHeritageDSPTransformer:
             base_mix = np.zeros(n_samples, dtype=np.float32)
 
         # Synthesize expressive Hijaz/Bayati Arabian oud + daf pulse + vocal formant choir line right from t=0.0s
-        t = np.linspace(0.0, target_dur, n_samples, endpoint=False)
         # Hijaz Maqam scale frequencies (D4, Eb4, F#4, G4, A4, Bb4, C5, D5)
         maqam_hz = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33]
         beat_sec = 60.0 / 108.0
@@ -364,7 +446,14 @@ class LocalHeritageDSPTransformer:
         sos_vox = signal.butter(2, [350, 2800], btype="bandpass", fs=sr, output="sos")
         vox_boost = signal.sosfilt(sos_vox, melody).astype(np.float32)
 
-        combined = 0.45 * base_mix + 0.45 * melody + 0.28 * vox_boost + 0.30 * perc
+        neural_vox = self._synthesize_neural_arabic_vocals_sync(script, target_dur, sr)
+        if neural_vox is not None:
+            combined = 0.72 * neural_vox + 0.25 * base_mix + 0.18 * melody + 0.24 * perc
+            cost_label = "Unlimited Neural Arabic Shaila + DSP"
+        else:
+            combined = 0.45 * base_mix + 0.45 * melody + 0.28 * vox_boost + 0.30 * perc
+            cost_label = "Local DSP Heritage Vocal Transform"
+
         peak = float(np.max(np.abs(combined)))
         if peak > 1e-6:
             combined = (combined / peak) * 0.88
@@ -377,7 +466,7 @@ class LocalHeritageDSPTransformer:
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         sf.write(str(output_path), stereo, sr, subtype="PCM_16")
-        db.record_cost("local_heritage_dsp", 0.0, "Local DSP Heritage Vocal Transform", job_id)
+        db.record_cost("local_heritage_dsp", 0.0, cost_label, job_id)
         return output_path
 
 

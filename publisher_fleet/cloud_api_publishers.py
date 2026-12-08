@@ -10,6 +10,7 @@ so ZERO bytes remain on GitHub or disk!
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -413,6 +414,186 @@ async def publish_instagram_reels_cloud(video_path: Path, title: str, caption: s
     }
 
 
+# ---------------- 0. UNIFIED 1-KEY MULTI-PLATFORM BRIDGE (UPLOAD-POST) ----------------
+
+_UPLOAD_POST_PLATFORM_MAP = {
+    "tiktok": "tiktok",
+    "youtube": "youtube_shorts",
+    "instagram": "instagram_reels",
+}
+
+
+async def publish_via_upload_post_bridge(
+    video_path: Path,
+    script: ScriptPackage,
+    job_id: str,
+) -> Optional[List[Dict[str, Any]]]:
+    """
+    Publish via 1-Key Upload-Post unified REST API (`UPLOAD_POST_API_KEY`) across all
+    connected platforms (TikTok, YouTube Shorts, Instagram Reels, Facebook, X, Threads, etc.).
+    Supports automatic profile discovery, deterministic round-robin balancing across multiple
+    connected profiles, and automatic failover on HTTP 429 daily per-account caps.
+    """
+    api_key = os.getenv("UPLOAD_POST_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    headers = {"Authorization": f"Apikey {api_key}"}
+    explicit_raw = os.getenv("UPLOAD_POST_PROFILES", "").strip()
+    explicit_list = [p.strip() for p in explicit_raw.split(",") if p.strip()]
+
+    discovered: List[Dict[str, Any]] = []
+    async with httpx.AsyncClient(timeout=180.0, follow_redirects=True) as client:
+        try:
+            u_resp = await client.get("https://api.upload-post.com/api/uploadposts/users", headers=headers)
+            if u_resp.status_code == 200:
+                u_json = u_resp.json()
+                raw_profiles = u_json.get("profiles") if isinstance(u_json, dict) else u_json
+                if isinstance(raw_profiles, list):
+                    discovered = [p for p in raw_profiles if isinstance(p, dict) and p.get("username")]
+        except Exception as exc:
+            logger.warning("Upload-Post profile discovery warning: %s", exc)
+
+        by_name = {str(p["username"]): p for p in discovered}
+        candidates: List[Dict[str, Any]] = []
+        if explicit_list:
+            for uname in explicit_list:
+                if uname in by_name:
+                    candidates.append(by_name[uname])
+                else:
+                    candidates.append({"username": uname, "social_accounts": {}})
+        else:
+            for p in discovered:
+                sa = p.get("social_accounts") or {}
+                if isinstance(sa, dict) and any(bool(v) and k != "reddit" for k, v in sa.items()):
+                    candidates.append(p)
+
+        if not candidates:
+            logger.warning("UPLOAD_POST_API_KEY is set, but no connected Upload-Post profiles were found.")
+            return None
+
+        candidates.sort(key=lambda p: str(p["username"]))
+        start_idx = int(hashlib.md5(job_id.encode("utf-8")).hexdigest(), 16) % len(candidates)
+        rotated = candidates[start_idx:] + candidates[:start_idx]
+
+        tt_title, tt_caption = format_platform_caption(script, "tiktok")
+        yt_title, yt_desc = format_platform_caption(script, "youtube_shorts")
+        _, ig_caption = format_platform_caption(script, "instagram_reels")
+
+        target_priority = ["tiktok", "youtube", "instagram", "facebook", "x", "threads", "bluesky", "telegram", "linkedin"]
+
+        for prof in rotated:
+            prof_user = str(prof["username"])
+            sa = prof.get("social_accounts") or {}
+            if isinstance(sa, dict) and sa:
+                platforms = [p for p in target_priority if sa.get(p)]
+            else:
+                platforms = ["tiktok", "youtube", "instagram"]
+            if not platforms:
+                continue
+
+            form_fields = [
+                ("user", prof_user),
+                ("title", tt_title[:95]),
+                ("tiktok_title", tt_caption[:2100]),
+                ("youtube_title", yt_title[:95]),
+                ("youtube_description", yt_desc[:4800]),
+                ("instagram_title", ig_caption[:2100]),
+                ("media_type", "REELS"),
+                ("selfDeclaredMadeForKids", "false"),
+            ]
+            for plat in platforms:
+                form_fields.append(("platform[]", plat))
+
+            with video_path.open("rb") as fh:
+                resp = await client.post(
+                    "https://api.upload-post.com/api/upload",
+                    headers={**headers, "Idempotency-Key": f"turath-{job_id}-{prof_user}"},
+                    data=form_fields,
+                    files={"video": (video_path.name, fh, "video/mp4")},
+                )
+
+            if resp.status_code == 429:
+                logger.warning("Upload-Post profile '%s' reached daily platform cap (429); trying next profile.", prof_user)
+                continue
+
+            resp.raise_for_status()
+            body = resp.json() if resp.content else {}
+
+            req_id = body.get("request_id")
+            status_val = str(body.get("status", "")).lower()
+            if req_id and (not body.get("results") or status_val in ("pending", "queued", "processing")):
+                for _ in range(14):
+                    await asyncio.sleep(7.0)
+                    st_resp = await client.get(
+                        "https://api.upload-post.com/api/uploadposts/status",
+                        params={"request_id": req_id},
+                        headers=headers,
+                    )
+                    if st_resp.status_code != 200:
+                        continue
+                    st_body = st_resp.json()
+                    body = st_body
+                    st_state = str(st_body.get("status", "")).lower()
+                    if st_state in ("completed", "success", "partial", "failed", "error") or st_body.get("results"):
+                        break
+
+            raw_results = body.get("results")
+            parsed_results: List[Dict[str, Any]] = []
+            if isinstance(raw_results, dict):
+                for raw_plat, info in raw_results.items():
+                    info_d = info if isinstance(info, dict) else {"url": str(info)}
+                    norm_plat = _UPLOAD_POST_PLATFORM_MAP.get(raw_plat, raw_plat)
+                    ok = bool(info_d.get("success", body.get("success", False)))
+                    url = info_d.get("url") or info_d.get("post_url") or info_d.get("permalink") or ""
+                    entry: Dict[str, Any] = {
+                        "platform": norm_plat,
+                        "method": "upload_post_unified",
+                        "profile": prof_user,
+                        "status": "published" if ok else "failed",
+                    }
+                    if url:
+                        entry["url"] = url
+                    if not ok and info_d.get("error"):
+                        entry["error"] = str(info_d["error"])
+                    parsed_results.append(entry)
+            elif isinstance(raw_results, list):
+                for item in raw_results:
+                    if not isinstance(item, dict):
+                        continue
+                    raw_plat = str(item.get("platform", ""))
+                    norm_plat = _UPLOAD_POST_PLATFORM_MAP.get(raw_plat, raw_plat)
+                    ok = bool(item.get("success", body.get("success", False)))
+                    url = item.get("url") or item.get("post_url") or ""
+                    entry = {
+                        "platform": norm_plat,
+                        "method": "upload_post_unified",
+                        "profile": prof_user,
+                        "status": "published" if ok else "failed",
+                    }
+                    if url:
+                        entry["url"] = url
+                    if not ok and item.get("error"):
+                        entry["error"] = str(item["error"])
+                    parsed_results.append(entry)
+            elif body.get("success"):
+                for plat in platforms:
+                    parsed_results.append(
+                        {
+                            "platform": _UPLOAD_POST_PLATFORM_MAP.get(plat, plat),
+                            "method": "upload_post_unified",
+                            "profile": prof_user,
+                            "status": "published",
+                            "url": str(body.get("url") or ""),
+                        }
+                    )
+
+            if parsed_results:
+                return parsed_results
+
+    return None
+
+
 # ---------------- ORDERED 3-PLATFORM PIPELINE + ZERO-STORAGE SHREDDER ----------------
 
 async def publish_to_all_three_and_purge(
@@ -426,14 +607,30 @@ async def publish_to_all_three_and_purge(
     """
     Publish strictly in order:
       1) TikTok -> 2) YouTube Shorts -> 3) Instagram Reels
-    Applying anti-duplicate mutation per platform, and unconditionally shredding ALL video/audio/temp
-    files in `finally:` so ZERO storage is retained after publishing!
+    Uses 1-key Upload-Post unified bridge when `UPLOAD_POST_API_KEY` is configured,
+    falling back seamlessly to per-platform official APIs or cookies for any remaining
+    platforms, and unconditionally shredding ALL video/audio/temp files in `finally:`.
     """
     results: List[Dict[str, Any]] = []
     mutated_files: List[Path] = []
 
     try:
+        published_platforms = set()
+        if not dry_run and os.getenv("UPLOAD_POST_API_KEY", "").strip():
+            try:
+                bridge_results = await publish_via_upload_post_bridge(final_video_path, script, job_id)
+                if bridge_results:
+                    results.extend(bridge_results)
+                    published_platforms = {
+                        r["platform"] for r in bridge_results if r.get("status") == "published"
+                    }
+            except Exception as exc:
+                logger.error("Upload-Post unified bridge failed (%s); falling back to per-platform publishers.", exc)
+
         for platform in PLATFORM_PRIORITY:
+            if not dry_run and platform in published_platforms:
+                continue
+
             title, caption = format_platform_caption(script, platform)
             mutated = await asyncio.to_thread(mutate_video_for_platform, final_video_path, platform, job_id)
             mutated_files.append(mutated)

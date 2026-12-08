@@ -25,11 +25,11 @@ logger = logging.getLogger("turath.suno_v6")
 
 
 def _get_min_credits_reserve() -> int:
-    raw = os.getenv("SUNO_MIN_CREDITS_RESERVE", "20").strip()
+    raw = os.getenv("SUNO_MIN_CREDITS_RESERVE", "10").strip()
     try:
         return max(0, int(raw))
     except ValueError:
-        return 20
+        return 10
 
 
 def _parse_suno_cookies(raw: str) -> List[Dict[str, Any]]:
@@ -136,8 +136,21 @@ class SunoV6ParallelPool:
         output_path: Path,
         job_id: Optional[str] = None,
     ) -> Optional[Path]:
-        # 1. Optional external Suno REST API key (e.g. sunoapi.org)
+        suno_cookies_raw = os.getenv("SUNO_COOKIES_JSON", "").strip()
         suno_api_key = os.getenv("SUNO_API_KEY", "").strip()
+
+        # Smart UX safeguard: if user pasted Suno cookies into SUNO_API_KEY, route to cookie flow automatically
+        if suno_api_key and (
+            suno_api_key.startswith("[")
+            or suno_api_key.startswith("{")
+            or "__session=" in suno_api_key
+            or "__client=" in suno_api_key
+        ):
+            if not suno_cookies_raw:
+                suno_cookies_raw = suno_api_key
+            suno_api_key = ""
+
+        # 1. Optional external Suno REST API key (e.g. sunoapi.org)
         if suno_api_key:
             try:
                 res = await self._generate_via_api_key(suno_api_key, script, output_path, job_id)
@@ -148,7 +161,6 @@ class SunoV6ParallelPool:
                 db.log_event("WARN", "suno_v6", f"SUNO_API_KEY failed: {exc}")
 
         # 2. Serverless GitHub Actions Playwright flow using SUNO_COOKIES_JSON secret
-        suno_cookies_raw = os.getenv("SUNO_COOKIES_JSON", "").strip()
         if suno_cookies_raw:
             async with self._tab_sem:
                 try:

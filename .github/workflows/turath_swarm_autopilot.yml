@@ -1,9 +1,9 @@
-name: TURATH-SWARM OS — Daily Peak-Hours Autonomous Factory
+name: TURATH-SWARM OS — 120+ Works/Day Autonomous Factory
 
 on:
-  # 3 prime daily slots in Arabic peak hours: 14:00, 20:00, 23:00 Saudi time (11:00, 17:00, 20:00 UTC)
+  # 24 hourly waves/day x 5 parallel workers = 120 autonomous works/day across all platforms!
   schedule:
-    - cron: "0 11,17,20 * * *"
+    - cron: "0 * * * *"
 
   # Instant manual/Director trigger directly from Android Phone (GitHub Pages App or GitHub Mobile!)
   workflow_dispatch:
@@ -81,8 +81,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1 worker x 3 daily peak slots = 3 videos/day (~30 Suno credits/day). Increase to [1, 2] if needed.
-        worker: [1]
+        # 5 parallel workers x 24 hourly waves = 120 works/day! Adjust VIDEOS_PER_WORKER for 240-480/day.
+        worker: [1, 2, 3, 4, 5]
 
     steps:
       - name: Check Automation Readiness (Skip Scheduled Run Cleanly Until GEMINI_API_KEYS Is Added)
@@ -131,6 +131,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          UPLOAD_POST_PROFILES: ${{ secrets.UPLOAD_POST_PROFILES }}
+          STUDIO_SIGNATURE: ${{ vars.STUDIO_SIGNATURE }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
           MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
@@ -140,7 +143,7 @@ jobs:
           SUNO_COOKIES_JSON: ${{ secrets.SUNO_COOKIES_JSON }}
           SUNO_API_KEY: ${{ secrets.SUNO_API_KEY }}
           SUNO_API_BASE_URL: ${{ secrets.SUNO_API_BASE_URL }}
-          SUNO_MIN_CREDITS_RESERVE: ${{ vars.SUNO_MIN_CREDITS_RESERVE || '20' }}
+          SUNO_MIN_CREDITS_RESERVE: ${{ vars.SUNO_MIN_CREDITS_RESERVE || '10' }}
           TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
           TIKTOK_COOKIES_JSON: ${{ secrets.TIKTOK_COOKIES_JSON }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -154,7 +157,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_CHAT_IDS: ${{ secrets.TELEGRAM_ALLOWED_CHAT_IDS }}
         run: |
-          COUNT="${{ inputs.videos_per_worker || '1' }}"
+          sleep $(( (${{ matrix.worker }} - 1) * 6 ))
+          COUNT="${{ inputs.videos_per_worker || vars.VIDEOS_PER_WORKER || '1' }}"
           REGION="${{ inputs.region || 'auto' }}"
           STYLE="${{ inputs.visual_style || 'auto' }}"
           MODE="${{ inputs.video_mode || 'zero_cost_25d' }}"
@@ -184,7 +188,7 @@ jobs:
           fi
           git commit -m "chore(ledger): record published links & 0MB purge [skip ci]"
           # Safe pull-rebase retry loop for parallel matrix workers
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3 4 5 6 7 8; do
             git pull --rebase origin main && git push origin HEAD:main && break
-            sleep $((i * 2))
+            sleep $((i + RANDOM % 4))
           done

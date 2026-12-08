@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import random
 import subprocess
 import uuid
@@ -123,23 +124,35 @@ def mutate_video_for_platform(src_video: Path, platform: str, job_id: str) -> Pa
 
 
 def format_platform_caption(script: ScriptPackage, platform: str) -> Tuple[str, str]:
-    """Generate platform-unique title/caption and randomized hashtag subset."""
+    """Generate platform-unique title/caption, randomized hashtag subset, and studio signature."""
     m = script.metadata
+    sig = os.getenv(
+        "STUDIO_SIGNATURE",
+        "🎙️ إنتاج: استديو عبدالعزيز الجهني | لطلب الشيلات والأناشيد: 0550039643",
+    ).strip()
+    brand_tag = "#استديو_عبدالعزيز_الجهني"
+
     if platform == "tiktok":
         tags = list(m.tiktok_hashtags)
         random.shuffle(tags)
-        caption = f"{m.tiktok_title}\n{' '.join(tags[:6])}"
+        if brand_tag not in tags:
+            tags.insert(0, brand_tag)
+        caption = f"{m.tiktok_title}\n{sig}\n{' '.join(tags[:6])}"
         return m.tiktok_title, caption
     if platform == "youtube_shorts":
         tags = list(m.youtube_hashtags)
         if "#Shorts" not in tags:
             tags.insert(0, "#Shorts")
-        desc = f"{m.youtube_description}\n\n{' '.join(tags[:6])}"
+        if brand_tag not in tags:
+            tags.append(brand_tag)
+        desc = f"{m.youtube_description}\n\n{sig}\n\n{' '.join(tags[:6])}"
         return m.youtube_title[:95], desc
     # instagram_reels
     tags = list(m.instagram_hashtags)
     random.shuffle(tags)
-    caption = f"{m.instagram_caption}\n.\n{' '.join(tags[:8])}"
+    if brand_tag not in tags:
+        tags.insert(0, brand_tag)
+    caption = f"{m.instagram_caption}\n{sig}\n.\n{' '.join(tags[:8])}"
     return m.tiktok_title, caption
 
 

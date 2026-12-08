@@ -3,7 +3,7 @@
     "name": "TURATH-SWARM OS",
     "version": "2.0.0",
     "autopilot_enabled": false,
-    "daily_target_videos": 150,
+    "daily_target_videos": 120,
     "concurrent_workers": 8,
     "max_workers": 12,
     "min_workers": 5,
@@ -48,7 +48,7 @@
     "saudi_gulf": {
       "label_ar": "التراث السعودي والخليجي (نجدي/خليجي/حجازي/جنوبي)",
       "priority": 1,
-      "weight": 0.32,
+      "weight": 0.44,
       "min_seeds": 160
     },
     "yemeni": {

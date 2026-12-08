@@ -22,3 +22,4 @@ aiofiles>=24.1.0
 arabic-reshaper>=3.0.0
 python-bidi>=0.6.0
 psutil>=6.0.0
+edge-tts>=7.0.0

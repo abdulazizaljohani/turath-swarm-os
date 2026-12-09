@@ -363,7 +363,7 @@ class Comic25DEngine:
             )
             img_models = [primary_img] + [m for m in fallbacks_img if m != primary_img]
             payload = {
-                "contents": [{"parts": [{"text": f"Generate a vertical 9:16 illustration, no text, no watermarks: {prompt}"}]}],
+                "contents": [{"parts": [{"text": f"Generate a vertical 9:16 illustration, wearing modest traditional Arabian thobe and shemagh, fully clothed, 100% family-friendly, no text, no watermarks: {prompt}"}]}],
                 "generationConfig": {"responseModalities": ["IMAGE"]},
             }
             async with httpx.AsyncClient(timeout=25.0) as client:
@@ -440,7 +440,9 @@ class Comic25DEngine:
     async def _gen_pollinations(self, prompt: str, out_path: Path, seed_idx: int, job_id: Optional[str]) -> bool:
         """Free Pollinations.ai Flux 9:16 endpoint (nologo=true, $0)."""
         try:
-            encoded = urllib.parse.quote(f"{prompt}, no text, no watermark, high detail")
+            encoded = urllib.parse.quote(
+                f"{prompt}, wearing modest traditional Arabian thobe and shemagh, fully clothed, 100% family-friendly, no text, no watermark, high detail"
+            )
             url = f"https://image.pollinations.ai/prompt/{encoded}?width=768&height=1344&model=flux&nologo=true&seed={4200 + seed_idx}"
             async with httpx.AsyncClient(timeout=35.0, follow_redirects=True) as client:
                 resp = await client.get(url)

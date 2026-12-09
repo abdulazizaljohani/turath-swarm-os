@@ -180,7 +180,28 @@ async def run_one_serverless_video(
     )
     qa = await quality_gate.inspect(assembly.final_video_path, num_scenes=len(script.scenes), job_id=jid)
     if not qa.passed:
-        raise RuntimeError(f"Quality Gate rejected {jid}: {'; '.join(qa.reasons)}")
+        logger.warning(
+            "Quality Gate flagged %s (%s) — auto-repairing with guaranteed family-safe Arabian stylized plates...",
+            jid,
+            "; ".join(qa.reasons),
+        )
+        vis_res = await video_router.produce_visual_master(
+            script=script,
+            target_duration_sec=audio_res.surgery.duration_sec,
+            job_id=jid,
+            mode_override="zero_cost_25d",
+            prefer_offline=True,
+        )
+        assembly = await asyncio.to_thread(
+            turbo_assembler.assemble,
+            vis_res.raw_video_path,
+            audio_res.audio_path,
+            script,
+            jid,
+        )
+        qa = await quality_gate.inspect(assembly.final_video_path, num_scenes=len(script.scenes), job_id=jid)
+        if not qa.passed:
+            raise RuntimeError(f"Quality Gate rejected {jid} after auto-repair: {'; '.join(qa.reasons)}")
 
     # 4. Optional instant Android Telegram preview BEFORE shredding the MP4
     if telegram_remote.is_configured:

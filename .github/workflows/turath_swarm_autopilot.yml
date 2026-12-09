@@ -180,16 +180,27 @@ jobs:
         if: steps.preflight.outputs.skip != 'true'
         run: |
           rm -rf data/renders/* data/published/* data/clips/* data/seeds/* data/temp/* data/turath_swarm.db*
-          git config user.name "turath-swarm-bot[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/ledger.json
-          if git diff --cached --quiet; then
+          if git diff --quiet -- state/ledger.json; then
             echo "Ledger unchanged — nothing to commit."
             exit 0
           fi
-          git commit -m "chore(ledger): record published links & 0MB purge [skip ci]"
-          # Safe pull-rebase retry loop for parallel matrix workers
-          for i in 1 2 3 4 5 6 7 8; do
-            git pull --rebase origin main && git push origin HEAD:main && break
+          cp -f state/ledger.json /tmp/worker_ledger.json
+          git config user.name "turath-swarm-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MERGE_PY='import json; from pathlib import Path; rp = Path("state/ledger.json"); lp = Path("/tmp/worker_ledger.json"); rem = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}; loc = json.loads(lp.read_text(encoding="utf-8")); pubs = list(rem.get("recent_publications", [])); seen = {p.get("job_id") for p in pubs if isinstance(p, dict)}; new_e = [p for p in loc.get("recent_publications", []) if isinstance(p, dict) and p.get("job_id") not in seen]; st = rem.setdefault("stats", {}); [ (pubs.insert(0, e), st.__setitem__("total_produced", int(st.get("total_produced", 0)) + 1), st.__setitem__("total_reclaimed_mb", round(float(st.get("total_reclaimed_mb", 0.0)) + float(e.get("reclaimed_mb", 0.0)), 2)), st.__setitem__("total_published_tiktok", int(st.get("total_published_tiktok", 0)) + (1 if (e.get("statuses") or {}).get("tiktok") == "published" else 0)), st.__setitem__("total_published_youtube", int(st.get("total_published_youtube", 0)) + (1 if (e.get("statuses") or {}).get("youtube_shorts") == "published" else 0)), st.__setitem__("total_published_instagram", int(st.get("total_published_instagram", 0)) + (1 if (e.get("statuses") or {}).get("instagram_reels") == "published" else 0))) for e in reversed(new_e) ]; st["stored_media_mb"] = 0.0; rem["recent_publications"] = pubs[:150]; rem["fingerprints"] = list(dict.fromkeys(list(rem.get("fingerprints", [])) + list(loc.get("fingerprints", []))))[-1200:]; rem["updated_at"] = loc.get("updated_at") or rem.get("updated_at"); rp.write_text(json.dumps(rem, ensure_ascii=False, indent=2), encoding="utf-8")'
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch origin main
+            git reset --hard origin/main
+            python -c "$MERGE_PY"
+            git add state/ledger.json
+            if git diff --cached --quiet; then
+              echo "Entries already merged — done."
+              break
+            fi
+            git commit -m "chore(ledger): record published links & 0MB purge [skip ci]"
+            if git push origin HEAD:main; then
+              break
+            fi
             sleep $((i + RANDOM % 4))
           done
+          rm -f /tmp/worker_ledger.json

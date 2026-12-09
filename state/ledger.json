@@ -1,14 +1,33 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T14:15:43Z",
+  "updated_at": "2026-12-09T00:14:37Z",
   "stats": {
-    "total_produced": 0,
+    "total_produced": 1,
     "total_published_tiktok": 0,
     "total_published_youtube": 0,
     "total_published_instagram": 0,
-    "total_reclaimed_mb": 0.0,
+    "total_reclaimed_mb": 51.78,
     "stored_media_mb": 0.0
   },
-  "fingerprints": [],
-  "recent_publications": []
+  "fingerprints": [
+    "91c12ed1c8c94cd650543adf1bbb809d"
+  ],
+  "recent_publications": [
+    {
+      "job_id": "gh_386b818b55",
+      "published_at": "2026-12-09T00:14:37Z",
+      "region": "saudi_gulf",
+      "visual_style": "claymation_comedy",
+      "title": "لما تذوق الكرك وتصر تصبر وثوبك أبيض! ☕️😭 #تراث_ساخر",
+      "duration_sec": 44.3,
+      "reclaimed_mb": 51.78,
+      "media_deleted": true,
+      "statuses": {
+        "tiktok": "skipped",
+        "youtube_shorts": "skipped",
+        "instagram_reels": "skipped"
+      },
+      "links": {}
+    }
+  ]
 }

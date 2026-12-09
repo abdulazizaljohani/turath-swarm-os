@@ -197,7 +197,7 @@ class LyriaMiniMaxUdioFallback:
     async def generate_lyria3(
         self, script: ScriptPackage, output_path: Path, job_id: Optional[str] = None
     ) -> Optional[Path]:
-        key = os.getenv("LYRIA_API_KEY", "").strip() or os.getenv("GEMINI_ULTRA_API_KEY", "").split(",")[0].strip()
+        key = os.getenv("LYRIA_API_KEY", "").strip() or (settings.next_gemini_key() or "")
         if not key:
             return None
         try:

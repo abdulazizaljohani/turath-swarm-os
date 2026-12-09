@@ -18,6 +18,11 @@ import httpx
 from core.browser_manager import apply_stealth, browser_manager, human_pause
 from core.config import TEMP_DIR, settings
 from core.self_healer import self_healer
+from core.session_manager import (
+    DESKTOP_CHROME_UA,
+    parse_playwright_storage_state,
+    refresh_context_secret,
+)
 from database.models import ScriptPackage
 from database.queue_db import db
 
@@ -33,60 +38,8 @@ def _get_min_credits_reserve() -> int:
 
 
 def _parse_suno_cookies(raw: str) -> List[Dict[str, Any]]:
-    """Parse Cookie-Editor JSON array, {"cookies": [...]}, or raw Cookie header string."""
-    text = (raw or "").strip()
-    if not text:
-        return []
-
-    if text.startswith("[") or text.startswith("{"):
-        parsed = json.loads(text)
-        if isinstance(parsed, dict) and "cookies" in parsed:
-            parsed = parsed["cookies"]
-        if not isinstance(parsed, list):
-            raise ValueError("SUNO_COOKIES_JSON JSON must be a list of cookie objects or {'cookies': [...]}")
-
-        normalized: List[Dict[str, Any]] = []
-        for c in parsed:
-            if not isinstance(c, dict) or not c.get("name") or c.get("value") is None:
-                continue
-            item: Dict[str, Any] = {
-                "name": str(c["name"]),
-                "value": str(c["value"]),
-                "domain": str(c.get("domain") or ".suno.com"),
-                "path": str(c.get("path") or "/"),
-            }
-            if c.get("secure") is not None:
-                item["secure"] = bool(c["secure"])
-            if c.get("httpOnly") is not None:
-                item["httpOnly"] = bool(c["httpOnly"])
-            ss = str(c.get("sameSite", "Lax")).capitalize()
-            if ss in ("Strict", "Lax", "None"):
-                item["sameSite"] = ss
-            normalized.append(item)
-        return normalized
-
-    # Fallback: raw "Cookie: k1=v1; k2=v2" header string
-    if text.lower().startswith("cookie:"):
-        text = text.split(":", 1)[1].strip()
-    cookies: List[Dict[str, Any]] = []
-    for part in text.split(";"):
-        part = part.strip()
-        if "=" not in part:
-            continue
-        k, v = part.split("=", 1)
-        k = k.strip()
-        if not k:
-            continue
-        cookies.append(
-            {
-                "name": k,
-                "value": v.strip(),
-                "domain": ".suno.com",
-                "path": "/",
-                "secure": True,
-            }
-        )
-    return cookies
+    """Parse Playwright storage_state JSON, cookie list JSON, or raw Cookie header string."""
+    return list(parse_playwright_storage_state(raw, default_domain=".suno.com").get("cookies") or [])
 
 
 async def _notify_low_credits(credits_left: int, min_reserve: int, source: str) -> None:
@@ -283,28 +236,27 @@ class SunoV6ParallelPool:
     ) -> Optional[Path]:
         from playwright.async_api import async_playwright
 
-        cookies = _parse_suno_cookies(cookies_raw)
-        if not cookies:
-            raise ValueError("SUNO_COOKIES_JSON did not contain any valid cookies.")
-
+        storage_state = parse_playwright_storage_state(cookies_raw, default_domain=".suno.com")
         proxy_url = os.getenv("PUBLISHER_PROXY_URL", "").strip() or None
         min_reserve = _get_min_credits_reserve()
 
         async with async_playwright() as pw:
             launch_kw: Dict[str, Any] = {
                 "headless": True,
+                "ignore_default_args": ["--enable-automation"],
                 "args": ["--disable-blink-features=AutomationControlled", "--no-sandbox", "--disable-dev-shm-usage"],
             }
             if proxy_url:
                 launch_kw["proxy"] = {"server": proxy_url}
             browser = await pw.chromium.launch(**launch_kw)
             context = await browser.new_context(
+                storage_state=storage_state,
+                user_agent=DESKTOP_CHROME_UA,
                 viewport={"width": 1366, "height": 860},
                 locale="ar-SA",
                 timezone_id="Asia/Riyadh",
             )
             try:
-                await context.add_cookies(cookies)
                 page = await context.new_page()
                 await apply_stealth(page)
                 await page.goto("https://suno.com/create", wait_until="domcontentloaded", timeout=45000)
@@ -343,6 +295,7 @@ class SunoV6ParallelPool:
                     already_navigated=True,
                 )
             finally:
+                await refresh_context_secret(context, "SUNO_COOKIES_JSON")
                 await context.close()
                 await browser.close()
 
@@ -447,13 +400,32 @@ class SunoV6ParallelPool:
             page, "suno_v6", "title_input", action="fill", value=f"Turath_{script.seed_id[-6:]}", timeout_ms=4000
         )
 
-        # Intercept generated audio CDN URLs while clicking Create
+        # Intercept generated clip IDs & audio CDN URLs while clicking Create
         captured_audio_urls: List[str] = []
+        captured_clip_ids: List[str] = []
+
+        async def _capture_generate_json(resp: Any) -> None:
+            try:
+                body = await resp.json()
+                clips = body.get("clips") if isinstance(body, dict) else []
+                if isinstance(clips, list):
+                    for c in clips:
+                        if isinstance(c, dict):
+                            cid = str(c.get("id") or "").strip()
+                            if cid and cid not in captured_clip_ids:
+                                captured_clip_ids.append(cid)
+                            au = str(c.get("audio_url") or "").strip()
+                            if au and au.startswith("http"):
+                                captured_audio_urls.append(au)
+            except Exception:
+                pass
 
         def _on_response(resp: Any) -> None:
             u = resp.url
             if any(ext in u for ext in (".mp3", ".wav", "cdn1.suno.ai", "cdn2.suno.ai")) and resp.status == 200:
                 captured_audio_urls.append(u)
+            elif "studio-api.prod.suno.com/api/generate" in u and resp.status in (200, 201):
+                asyncio.create_task(_capture_generate_json(resp))
 
         page.on("response", _on_response)
 
@@ -464,11 +436,36 @@ class SunoV6ParallelPool:
         if not create_ok:
             raise RuntimeError("Could not click Suno Create button.")
 
-        # 5. Wait up to 120s for audio stream/download URL
-        for _ in range(40):
-            await asyncio.sleep(3.0)
+        # 5. Wait up to 140s for clip feed MP3 URL or audio stream/download URL
+        for step in range(35):
+            await asyncio.sleep(4.0)
             if captured_audio_urls:
                 break
+            if captured_clip_ids:
+                try:
+                    ids_csv = ",".join(captured_clip_ids[:4])
+                    feed_url = await page.evaluate(
+                        """async (ids) => {
+                            try {
+                                const r = await fetch(`https://studio-api.prod.suno.com/api/feed/v2?ids=${encodeURIComponent(ids)}`, { credentials: "include" });
+                                if (!r.ok) return "";
+                                const d = await r.json();
+                                const clips = Array.isArray(d) ? d : (d.clips || []);
+                                for (const c of clips) {
+                                    if (c && (c.status === "complete" || c.status === "streaming") && c.audio_url && c.audio_url.endsWith(".mp3")) {
+                                        return c.audio_url;
+                                    }
+                                }
+                            } catch (_) {}
+                            return "";
+                        }""",
+                        ids_csv,
+                    )
+                    if feed_url and str(feed_url).startswith("http"):
+                        captured_audio_urls.append(str(feed_url))
+                        break
+                except Exception:
+                    pass
             dom_src = await page.evaluate(
                 "() => { const a = document.querySelector('audio[src]'); return a ? a.src : ''; }"
             )

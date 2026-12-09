@@ -34,7 +34,7 @@
     "target_duration_sec": 46.0,
     "max_duration_sec": 55.0,
     "hard_cap_duration_sec": 58.0,
-    "max_vocal_onset_sec": 0.3,
+    "max_vocal_onset_sec": 0.12,
     "critic_max_vocal_onset_sec": 0.4,
     "fade_in_ms": 35,
     "target_lufs": -14.0,
@@ -112,16 +112,16 @@
     "deadpan_live_action": {
       "label_ar": "تمثيل سينمائي واقعي ساخر (Deadpan)",
       "weight": 1.0,
-      "enabled": true
+      "enabled": false
     },
     "retro_vhs_comedy": {
       "label_ar": "كوميديا تلفزيون الثمانينات والتسعينات (VHS)",
       "weight": 1.0,
-      "enabled": true
+      "enabled": false
     }
   },
   "production": {
-    "video_mode": "hybrid_hook_25d",
+    "video_mode": "zero_cost_25d",
     "available_video_modes": [
       "zero_cost_25d",
       "hybrid_hook_25d",
@@ -130,11 +130,7 @@
     ],
     "audio_engine_priority": [
       "suno_v6",
-      "ace_step",
-      "diffrhythm",
-      "lyria3",
-      "minimax_music",
-      "udio"
+      "lyria3"
     ],
     "suno_parallel_tabs": 3,
     "image_engine_priority": [

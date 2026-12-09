@@ -35,7 +35,7 @@ from brain.dialect_phonetics import (
 from brain.gemini_showrunner import VISUAL_STYLE_SPECS, showrunner
 from core.config import TEMP_DIR, settings
 from core.setup_env import bootstrap_environment
-from core.zero_storage import ledger, purge_all_ephemeral_media
+from core.zero_storage import ledger, purge_all_ephemeral_media, purge_job_media
 from crawler.heritage_harvester import harvester
 from critic.quality_gate import quality_gate
 from database.queue_db import db
@@ -203,27 +203,77 @@ async def run_one_serverless_video(
         if not qa.passed:
             raise RuntimeError(f"Quality Gate rejected {jid} after auto-repair: {'; '.join(qa.reasons)}")
 
-    # 4. Optional instant Android Telegram preview BEFORE shredding the MP4
-    if telegram_remote.is_configured:
-        try:
-            await telegram_remote.send_video_preview(
-                assembly.final_video_path,
-                f"🎬 <b>{script.metadata.tiktok_title}</b>\n🌍 {script.dialect_label}\n🚀 جاري النشر في تيك توك ← يوتيوب ← إنستغرام ثم الحذف التلقائي (0MB تخزين)!",
+    # 4-6. Publish Strictly Sequential (TikTok -> YouTube Shorts -> Instagram Reels), Send Video + Links to Telegram, & Enforce 0MB Purge
+    purge_stats: Dict[str, Any] = {"deleted_items": 0, "reclaimed_mb": 0.0}
+    pub_bundle: Dict[str, Any] = {"job_id": jid, "results": [], "purge": purge_stats}
+    try:
+        pub_bundle = await publish_to_all_three_and_purge(
+            job_id=jid,
+            final_video_path=assembly.final_video_path,
+            script=script,
+            seed_audio_path=seed_audio,
+            dry_run=dry_run,
+            auto_purge=False,
+        )
+
+        if telegram_remote.is_configured:
+            links_lines: List[str] = []
+            labels = {
+                "tiktok": "تيك توك (@azizalsaleem)",
+                "youtube_shorts": "يوتيوب (@aljohani_studio)",
+                "instagram_reels": "إنستغرام (@abdulaziz_aljohani1)",
+            }
+            for pr in pub_bundle.get("results", []):
+                plat = pr.get("platform", "")
+                st = pr.get("status", "")
+                u = pr.get("url", "")
+                lbl = labels.get(plat, plat)
+                if st == "published" and u:
+                    links_lines.append(f"• {lbl}: {u}")
+                elif st == "dry_run_ready":
+                    links_lines.append(f"• {lbl}: جاهز (اختبار)")
+                else:
+                    links_lines.append(f"• {lbl}: ⏸️ {pr.get('reason') or pr.get('error') or st}")
+
+            caption_html = (
+                f"🎬 <b>{script.metadata.tiktok_title}</b>\n"
+                f"⏱️ المدة: <b>{qa.duration_sec:.1f} ث</b> | 🌍 {script.dialect_label}\n"
+                f"━━━━━━━━━━━━━━\n"
+                + ("\n".join(links_lines) if links_lines else "• اكتمل الإنتاج")
+                + "\n🗑️ <i>سيتم الحذف الفوري من السحابة الآن (0 MB مساحة)</i>"
             )
-        except Exception as exc:
-            logger.warning("Telegram preview skipped: %s", exc)
+            inline_kb = {
+                "inline_keyboard": [
+                    [{"text": "🎬 إنتاج ونشر عمل جديد الآن", "callback_data": "produce_now"}],
+                    [{"text": "📊 لوحة المتابعة", "url": "https://abdulazizaljohani.github.io/turath-swarm-os/"}],
+                ]
+            }
+            try:
+                await telegram_remote.send_video_preview(
+                    assembly.final_video_path,
+                    caption_html,
+                    reply_markup=inline_kb,
+                )
+            except Exception as exc:
+                logger.warning("Telegram video delivery warning (%s); sending text fallback.", exc)
+                await telegram_remote.send_message(
+                    int(next(iter(telegram_remote.allowed_chats))) if telegram_remote.allowed_chats else 486526460,
+                    caption_html,
+                    reply_markup=inline_kb,
+                )
+    finally:
+        purge_stats = purge_job_media(
+            job_id=jid,
+            extra_paths=[assembly.final_video_path, vis_res.raw_video_path, audio_res.audio_path],
+            purge_seed_audio=seed_audio,
+        )
+        sweep_stats = purge_all_ephemeral_media()
+        purge_stats["reclaimed_mb"] = round(
+            float(purge_stats.get("reclaimed_mb", 0.0)) + float(sweep_stats.get("reclaimed_mb", 0.0)),
+            2,
+        )
+        pub_bundle["purge"] = purge_stats
 
-    # 5. Publish Strictly: (1) TikTok -> (2) YouTube Shorts -> (3) Instagram Reels + IMMEDIATE ZERO-STORAGE PURGE!
-    pub_bundle = await publish_to_all_three_and_purge(
-        job_id=jid,
-        final_video_path=assembly.final_video_path,
-        script=script,
-        seed_audio_path=seed_audio,
-        dry_run=dry_run,
-        auto_purge=True,
-    )
-
-    # 6. Record ONLY tiny text entry (fingerprint + live links) into state/ledger.json
     entry = ledger.record_ephemeral_publish(
         job_id=jid,
         fingerprint=seed["fingerprint"],
@@ -234,15 +284,6 @@ async def run_one_serverless_video(
         platform_results=pub_bundle["results"],
         reclaimed_mb=pub_bundle["purge"]["reclaimed_mb"],
     )
-
-    if telegram_remote.is_configured:
-        links_txt = "\n".join(f"• {k}: {v}" for k, v in entry["links"].items()) or "• تم التحقق (أضف مفاتيح المنصات في GitHub Secrets للنشر الحي)"
-        await telegram_remote.broadcast_alert(
-            f"✅ <b>اكتمل النشر والحذف الفوري للملفات (0MB مساحة)</b>\n"
-            f"🎬 {entry['title']}\n"
-            f"🗑️ تم تحرير: <b>{entry['reclaimed_mb']} MB</b>\n"
-            f"{links_txt}"
-        )
 
     return {"entry": entry, "publish": pub_bundle}
 

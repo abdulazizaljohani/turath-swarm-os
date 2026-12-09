@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/**"
       - "state/ledger.json"
+      - "state/accounts_status.json"
       - ".github/workflows/deploy_mobile_pages.yml"
   workflow_dispatch:
 
@@ -26,10 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Copy live text ledger into Pages bundle (0 media files)
+      - name: Copy live text ledger & account status into Pages bundle (0 media files)
         run: |
           mkdir -p docs/state
           cp -f state/ledger.json docs/state/ledger.json || echo '{"stats":{},"recent_publications":[]}' > docs/state/ledger.json
+          cp -f state/accounts_status.json docs/state/accounts_status.json || echo '{"autopilot_enabled":false,"accounts":{}}' > docs/state/accounts_status.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

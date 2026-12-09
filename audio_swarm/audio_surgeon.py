@@ -84,8 +84,8 @@ class AudioSurgeon:
         total_dur = probe_audio_duration(input_audio)
         raw_onset = detect_vocal_onset_ms(input_audio, max_search_sec=min(30.0, total_dur))
 
-        # Trim any intro exceeding 0.30s so singing starts right at 0.00s
-        trim_start = raw_onset if raw_onset > max_onset else 0.0
+        # Trim any intro exceeding max_onset so singing starts right at 0.00s cleanly
+        trim_start = max(0.0, raw_onset - 0.03) if raw_onset > max_onset else 0.0
         # Never cut so far that remaining audio falls below min_dur
         if total_dur - trim_start < min_dur:
             trim_start = max(0.0, total_dur - max_dur)

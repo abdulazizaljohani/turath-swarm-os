@@ -1,21 +1,19 @@
-name: TURATH-SWARM OS — 120+ Works/Day Autonomous Factory
+name: TURATH-SWARM OS — Autonomous Production & Zero-Storage Factory
 
 on:
-  # 24 hourly waves/day x 5 parallel workers = 120 autonomous works/day across all platforms!
   schedule:
     - cron: "0 * * * *"
 
-  # Instant manual/Director trigger directly from Android Phone (GitHub Pages App or GitHub Mobile!)
   workflow_dispatch:
     inputs:
       videos_per_worker:
-        description: "عدد الفيديوهات لكل عامل (1 إلى 4)"
+        description: "عدد الأعمال (الافتراضي 1 للعمل الأول)"
         required: false
         default: "1"
         type: choice
         options: ["1", "2", "3", "4"]
       region:
-        description: "اللهجة التراثية (auto أو إحدى اللهجات السبع)"
+        description: "اللهجة التراثية"
         required: false
         default: "auto"
         type: choice
@@ -29,7 +27,7 @@ on:
           - maghrebi
           - classical_fusha
       visual_style:
-        description: "النمط البصري الكوميدي"
+        description: "النمط الكرتوني الساخر"
         required: false
         default: "auto"
         type: choice
@@ -39,8 +37,6 @@ on:
           - arabic_2d_caricature
           - claymation_comedy
           - dramatic_comedy_anime
-          - deadpan_live_action
-          - retro_vhs_comedy
       video_mode:
         description: "وضع إنتاج الفيديو"
         required: false
@@ -49,19 +45,18 @@ on:
         options:
           - zero_cost_25d
           - hybrid_hook_25d
-          - turbo_api
       custom_title:
-        description: "عنوان مخصص اختياري (اتركه فارغاً للتوليد التلقائي)"
+        description: "عنوان مخصص اختياري"
         required: false
         default: ""
         type: string
       custom_lyrics:
-        description: "كلمات مخصصة اختيارية (اتركها فارغة للتأليف الشعري التلقائي بـ Gemini)"
+        description: "كلمات مخصصة اختيارية"
         required: false
         default: ""
         type: string
       dry_run:
-        description: "وضع اختبار بدون نشر فعلي (مع التحقق والحذف الفوري)"
+        description: "وضع اختبار بدون نشر فعلي"
         required: false
         default: false
         type: boolean
@@ -75,25 +70,21 @@ concurrency:
 
 jobs:
   produce-publish-and-purge:
-    name: "Swarm Worker #${{ matrix.worker }} (TikTok → YouTube → Instagram → 0MB Purge)"
+    name: "Production Worker (TikTok → YouTube → Instagram → 0MB Purge)"
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        # 5 parallel workers x 24 hourly waves = 120 works/day! Adjust VIDEOS_PER_WORKER for 240-480/day.
-        worker: [1, 2, 3, 4, 5]
 
     steps:
-      - name: Check Automation Readiness (Skip Scheduled Run Cleanly Until GEMINI_API_KEYS Is Added)
+      - name: Check Automation Readiness & Autopilot Switch
         id: preflight
         env:
-          HAS_GEMINI: ${{ secrets.GEMINI_ULTRA_API_KEY != '' || secrets.GEMINI_API_KEYS != '' }}
+          HAS_GEMINI: ${{ secrets.GEMINI_API_KEYS != '' }}
+          AUTOPILOT_ENABLED: ${{ vars.AUTOPILOT_ENABLED || 'false' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [ "$HAS_GEMINI" != "true" ] && [ "$EVENT_NAME" = "schedule" ]; then
+          if [ "$EVENT_NAME" = "schedule" ] && { [ "$HAS_GEMINI" != "true" ] || [ "$AUTOPILOT_ENABLED" != "true" ]; }; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "⏸️ بانتظار إضافة GEMINI_ULTRA_API_KEY أو GEMINI_API_KEYS في GitHub Secrets لتفعيل الإنتاج والنشر اليومي التلقائي."
+            echo "⏸️ التشغيل التلقائي المجدول متوقف مؤقتاً حتى يكتمل تسجيل الدخول الأول وتفعيل AUTOPILOT_ENABLED=true."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
@@ -117,7 +108,7 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install Dependencies
+      - name: Install Dependencies & Chromium
         if: steps.preflight.outputs.skip != 'true'
         run: |
           pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
@@ -130,36 +121,19 @@ jobs:
         if: steps.preflight.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GEMINI_ULTRA_API_KEY: ${{ secrets.GEMINI_ULTRA_API_KEY }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
-          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-          UPLOAD_POST_PROFILES: ${{ secrets.UPLOAD_POST_PROFILES }}
           STUDIO_SIGNATURE: ${{ vars.STUDIO_SIGNATURE }}
-          FAL_KEY: ${{ secrets.FAL_KEY }}
-          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
-          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
-          MINIMAX_GROUP_ID: ${{ secrets.MINIMAX_GROUP_ID }}
-          LYRIA_API_KEY: ${{ secrets.LYRIA_API_KEY }}
-          UDIO_AUTH_TOKEN: ${{ secrets.UDIO_AUTH_TOKEN }}
           SUNO_COOKIES_JSON: ${{ secrets.SUNO_COOKIES_JSON }}
-          SUNO_API_KEY: ${{ secrets.SUNO_API_KEY }}
-          SUNO_API_BASE_URL: ${{ secrets.SUNO_API_BASE_URL }}
           SUNO_MIN_CREDITS_RESERVE: ${{ vars.SUNO_MIN_CREDITS_RESERVE || '10' }}
-          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
           TIKTOK_COOKIES_JSON: ${{ secrets.TIKTOK_COOKIES_JSON }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_COOKIES_JSON: ${{ secrets.YOUTUBE_COOKIES_JSON }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           INSTAGRAM_COOKIES_JSON: ${{ secrets.INSTAGRAM_COOKIES_JSON }}
           PUBLISHER_PROXY_URL: ${{ secrets.PUBLISHER_PROXY_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_CHAT_IDS: ${{ secrets.TELEGRAM_ALLOWED_CHAT_IDS }}
         run: |
-          sleep $(( (${{ matrix.worker }} - 1) * 6 ))
-          COUNT="${{ inputs.videos_per_worker || vars.VIDEOS_PER_WORKER || '1' }}"
+          COUNT="${{ inputs.videos_per_worker || '1' }}"
           REGION="${{ inputs.region || 'auto' }}"
           STYLE="${{ inputs.visual_style || 'auto' }}"
           MODE="${{ inputs.video_mode || 'zero_cost_25d' }}"
@@ -188,7 +162,7 @@ jobs:
           git config user.name "turath-swarm-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           MERGE_PY='import json; from pathlib import Path; rp = Path("state/ledger.json"); lp = Path("/tmp/worker_ledger.json"); rem = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}; loc = json.loads(lp.read_text(encoding="utf-8")); pubs = list(rem.get("recent_publications", [])); seen = {p.get("job_id") for p in pubs if isinstance(p, dict)}; new_e = [p for p in loc.get("recent_publications", []) if isinstance(p, dict) and p.get("job_id") not in seen]; st = rem.setdefault("stats", {}); [ (pubs.insert(0, e), st.__setitem__("total_produced", int(st.get("total_produced", 0)) + 1), st.__setitem__("total_reclaimed_mb", round(float(st.get("total_reclaimed_mb", 0.0)) + float(e.get("reclaimed_mb", 0.0)), 2)), st.__setitem__("total_published_tiktok", int(st.get("total_published_tiktok", 0)) + (1 if (e.get("statuses") or {}).get("tiktok") == "published" else 0)), st.__setitem__("total_published_youtube", int(st.get("total_published_youtube", 0)) + (1 if (e.get("statuses") or {}).get("youtube_shorts") == "published" else 0)), st.__setitem__("total_published_instagram", int(st.get("total_published_instagram", 0)) + (1 if (e.get("statuses") or {}).get("instagram_reels") == "published" else 0))) for e in reversed(new_e) ]; st["stored_media_mb"] = 0.0; rem["recent_publications"] = pubs[:150]; rem["fingerprints"] = list(dict.fromkeys(list(rem.get("fingerprints", [])) + list(loc.get("fingerprints", []))))[-1200:]; rem["updated_at"] = loc.get("updated_at") or rem.get("updated_at"); rp.write_text(json.dumps(rem, ensure_ascii=False, indent=2), encoding="utf-8")'
-          for i in 1 2 3 4 5 6 7 8 9 10; do
+          for i in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
             python -c "$MERGE_PY"
@@ -197,10 +171,10 @@ jobs:
               echo "Entries already merged — done."
               break
             fi
-            git commit -m "chore(ledger): record published links & 0MB purge [skip ci]"
+            git commit -m "chore(ledger): record published links & 0MB purge"
             if git push origin HEAD:main; then
               break
             fi
-            sleep $((i + RANDOM % 4))
+            sleep $((i + RANDOM % 3))
           done
           rm -f /tmp/worker_ledger.json

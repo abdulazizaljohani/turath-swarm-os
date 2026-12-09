@@ -350,8 +350,8 @@ class Comic25DEngine:
             im.save(path, "PNG")
 
     async def _gen_nano_banana_2(self, prompt: str, out_path: Path, job_id: Optional[str]) -> bool:
-        """Nano Banana 3 / Gemini Image API with automatic model fallback or Google AI Ultra persistent browser."""
-        api_key = settings.ultra_gemini_key() or settings.next_gemini_key()
+        """Nano Banana 3 / Gemini Image API with automatic model fallback or Google AI persistent browser."""
+        api_key = settings.next_gemini_key()
         if api_key:
             primary_img = str(settings.get("gemini", "image_model", default="gemini-nano-banana-3"))
             fallbacks_img = list(
@@ -363,7 +363,7 @@ class Comic25DEngine:
             )
             img_models = [primary_img] + [m for m in fallbacks_img if m != primary_img]
             payload = {
-                "contents": [{"parts": [{"text": f"Generate a vertical 9:16 illustration, wearing modest traditional Arabian thobe and shemagh, fully clothed, 100% family-friendly, no text, no watermarks: {prompt}"}]}],
+                "contents": [{"parts": [{"text": f"Generate a vertical 9:16 playful comedic cartoon animation frame, expressive characters wearing modest traditional Arabian thobe and shemagh, fully clothed, 100% family-friendly, no text, no watermarks: {prompt}"}]}],
                 "generationConfig": {"responseModalities": ["IMAGE"]},
             }
             async with httpx.AsyncClient(timeout=25.0) as client:

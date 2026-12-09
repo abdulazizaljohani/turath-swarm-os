@@ -174,45 +174,45 @@ class VisualStyleRoulette:
 POLITE_SATIRE_BANK: Dict[str, List[Dict[str, Any]]] = {
     "saudi_gulf": [
         {
-            "premise": "شاعر نبطي فحل يتغنى بأبيات سامرية بالغة العمق عن لوعة الشوق وطول الانتظار وخيوط النور، والمشهد يكشف أنه واقف بوقار مهيب أمام الميكروويف ينتظر تسخين كوب قهوته 30 ثانية ثم يكتشف أنه نسي توصيل القابس!",
-            "character": "Abu Fahad, dignified 40-year-old Saudi gentleman in crisp white thobe, neatly folded red-and-white shemagh, thick expressive eyebrows, holding a ceramic coffee mug with operatic Nabati seriousness",
+            "premise": "شاعر نبطي رومانسي يتغنى بأبيات سامرية دافئة عن شوقه الصباحي ولهفته على فنجان القهوة الذي أعدّته زوجته بحب، وهو واقف بوقار مهيب أمام الميكروويف ٣٠ ثانية قبل أن يكتشف بضحكة خفيفة أنه نسي توصيل القابس!",
+            "character": "Abu Fahad, warm cheerful 38-year-old Saudi gentleman in crisp white thobe, neatly folded red-and-white shemagh, soft romantic smile and expressive eyebrows, holding a ceramic coffee mug with affectionate poetic seriousness",
             "suno_lines": [
-                "شَبّ الشّوگ بِصْدورنا وِالمَگوى عَلى الفَرقا سَرابن تاه",
-                "اْخْيوطِ الصّبرِ بالگْلوب تِعَجز عَن لَهيبِ الوگتِ وِجْنونه",
-                "لِگيت العْمُرِ يِنْقِص بي وانا أرْقُبْ ضَوه خَلفِ زْجاجه",
+                "شَبّ الشّوگ بِصْدورنا وِالمَگوى عَلى اللّقيا قَمرْن ضاه",
+                "اْخْيوطِ الحُبّ بالگْلوب تِنْسِج لِك وِدادِ الوَقتِ وِفْنونه",
+                "لِگيت الفَرح يِسْكُن بي وانا أرْقُبْ ضَوه خَلفِ زْجاجه",
                 "مَقامِك يا رِفيگ الدّربِ كِنّه بَدرن عَلى مَشرِق جَبينه",
-                "بِفْروضي ما تِوَقّعت الثّواني تِسْحَبِ السّاعه طَويله",
-                "وِالنّفسِ في ظْلْمت لِيالِينا تِناجي طيفِك وِوَصلِك",
-                "دِلّني يا جِميع الشّعرِ كيف أَصْبِر عَلى صَمتِ المَسافه",
-                "واِحكي للْجِدارِ اللّي شَهِد حَسره وِالِاِهْمالِ يِكْويها",
-                "صاح الجَرَسِ وِفْتَحتِ بابِ النّورِ لِجَمالِ وَجهِك وِصُورتْك",
+                "بِضَحْكاتِك تِزْدانِ الثّواني وِتِقْصَرِ السّاعه الطّويله",
+                "وِالقَلبُ في عَذْبِ المَوَدّهِ يِناجي طيفِك وِوَصلِك",
+                "دِلّني يا جِميع الشّعرِ كيف أَصْبِر عَلى عَطْرِ الضّيافه",
+                "واِحكي للْكُوبِ اللّي حَوى سِرّ المَحَبّهِ وِالدّفا فيها",
+                "صاح الجَرَسِ وِفْتَحتِ بابِ النّورِ لِجَمالِ طَلّتِك وِصُورتْك",
                 "أَثْرِ الكوبِ بارِد يا عَرَب، الفيشِ مَفْصولن عَنِ الطّاقه!",
             ],
             "display_lines": [
-                "شَبّ الشوق بصدورنا والمقوى على الفرقا سرابٍ تاه",
-                "خيوط الصبر بالقلوب تعجز عن لهيب الوقت وجنونه",
-                "لقيت العمر ينقص بي وأنا أرقب ضوه خلف زجاجه",
-                "مقامك يا رفيق الدرب كنه بدرٍ على مشرق جبينه",
-                "بفروضي ما توقعت الثواني تسحب الساعة طويلة",
-                "والنفس في ظلمة ليالينا تناجي طيفك ووصلك",
-                "دلّني يا جميع الشعر كيف أصبر على صمت المسافة",
-                "واحكي للجدار اللي شهد حسرة والإهمال يكويها",
-                "صاح الجرس وفتحت باب النور لجمال وجهك وصورتك",
-                "أثر الكوب بارد يا عرب، الفيش مفصولٍ عن الطاقة!",
+                "شَبَّ الشَّوْقُ بِصُدُورِنَا وَالْمَقْوَى عَلَى اللُّقْيَا قَمَرٌ ضَاه",
+                "خُيُوطُ الْحُبِّ بِالْقُلُوبِ تَنْسِجُ لَكِ وِدَادَ الْوَقْتِ وَفُنُونَهْ",
+                "لَقِيتُ الْفَرَحَ يَسْكُنُ بِي وَأَنَا أَرْقُبُ ضَوْءَهُ خَلْفَ زُجَاجَهْ",
+                "مَقَامُكِ يَا رَفِيقَ الدَّرْبِ كَأَنَّهُ بَدْرٌ عَلَى مَشْرِقِ جَبِينِهْ",
+                "بِضَحَكَاتِكِ تَزْدَانُ الثَّوَانِي وَتَقْصُرُ السَّاعَةُ الطَّوِيلَةْ",
+                "وَالْقَلْبُ فِي عَذْبِ الْمَوَدَّةِ يُنَاجِي طَيْفَكِ وَوَصْلَكِ",
+                "دُلَّنِي يَا جَمِيعَ الشِّعْرِ كَيْفَ أَصْبِرُ عَلَى عِطْرِ الضِّيَافَةْ",
+                "وَأَحْكِي لِلْكُوبِ الَّذِي حَوَى سِرَّ الْمَحَبَّةِ وَالدَّفَا فِيهَا",
+                "صَاحَ الْجَرَسُ وَفَتَحْتُ بَابَ النُّورِ لِجَمَالِ طَلَّتِكِ وَصُورَتِكِ",
+                "أَثَرُ الْكُوبِ بَارِدٌ يَا عَرَبْ، الْفِيشُ مَفْصُولٌ عَنِ الطَّاقَةْ!",
             ],
             "scenes_en": [
-                "Dramatic wide shot in a sunlit Saudi kitchen, Abu Fahad gazing heroically at a small microwave as if scanning endless Arabian sand dunes",
-                "Extreme close-up on Abu Fahad's furrowed eyebrows and poetic longing reflected on the dark microwave glass",
-                "Abu Fahad placing his hand gravely over his heart while leaning on the marble counter in theatrical desert-poet sorrow",
-                "Shot from inside the dark microwave looking out at Abu Fahad staring intensely through the glass like an epic cinema hero",
-                "Abu Fahad checking his classic silver wristwatch in disbelief as if whole seasons are drifting past",
-                "Spotlight zoom onto the motionless cold ceramic coffee mug sitting untouched on the turntable",
-                "Abu Fahad straightening his red-and-white shemagh with stoic Nabati dignity beside a polite little toaster",
-                "Abu Fahad dramatically addressing the kitchen wall in noble lament with grand theatrical hand gestures",
-                "A kitchen wall timer dings; Abu Fahad swings open the microwave door in slow motion with radiant golden glow",
-                "Hilarious twist freeze-frame: Abu Fahad takes a confident sip, freezes in wide-eyed shock discovering ice-cold coffee while the unplugged power cord dangles neatly right beside the socket",
+                "Warm Pixar-inspired cartoon shot in a cozy sunlit Saudi kitchen, Abu Fahad smiling lovingly while gazing at a small cute microwave as if composing classical love poetry",
+                "Cartoon close-up of Abu Fahad's dreamy eyebrows and floating tiny heart sparkles reflected on the dark microwave glass",
+                "Abu Fahad placing his hand gently over his heart with an affectionate smile while leaning on the marble counter",
+                "Playful cartoon view from inside the dark microwave looking out at Abu Fahad reciting sweet verses through the glass",
+                "Abu Fahad glancing happily at his silver wristwatch with lighthearted impatience",
+                "Cartoon spotlight zooming onto the cute cold mug decorated with a little heart waiting motionless inside",
+                "Abu Fahad cheerfully straightening his red-and-white shemagh beside a smiling cartoon kettle",
+                "Abu Fahad reciting verses enthusiastically to a cheerful potted kitchen plant",
+                "The timer chimes happily; Abu Fahad swings open the microwave door in dramatic cartoon sparkles",
+                "Hilarious playful twist freeze-frame: Abu Fahad takes a proud sip, pops huge cartoon eyes at the ice-cold sip, and chuckles noticing the unplugged cord neatly resting beside the wall socket",
             ],
-            "title_tiktok": "قصيدة نبطية فخمة في رثاء ٣٠ ثانية قدام الميكروويف 😂☕",
+            "title_tiktok": "قصيدة حب ومرح أمام الميكروويف 😂☕❤️",
             "hashtags": ["#تراث_ساخر", "#سامري", "#شعر_نبطي", "#كوميديا_عائلية", "#قهوة", "#اكسبلور"],
         }
     ],
@@ -665,30 +665,30 @@ class GeminiShowrunner:
         models_to_try = [primary_model] + [m for m in fallbacks if m != primary_model]
         phonetics_rules = build_master_poet_prompt_section(dkey)
 
-        prompt = f"""أنت أعظم وأفحل شاعر عروضي في منطقة ({dialect_spec['label_ar']}) والمخرج الساخر الراقي لنظام TURATH-SWARM OS.
+        prompt = f"""أنت أعظم شاعر عروضي في منطقة ({dialect_spec['label_ar']}) ومخرج الرسوم الكرتونية الساخرة الراقية في نظام TURATH-SWARM OS (عبر Gemini Carbon).
 
 {phonetics_rules}
 
-[المعايير الهندسية والأخلاقية الإلزامية]
-1. الأدب الكامل 100%: محتوى عائلي راقٍ ومؤدب تماماً، خالٍ من أي بذاءة أو إيحاء أو سخرية من الدين أو القبائل أو الأشخاص الحقيقيين.
-2. المفارقة الموقفية الذكية (Clean Situational Irony): قصيدة جادة وعميقة وبليغة كأنها من ديوان فحل شعري، يقابلها مشهد يومي مضحك ومبالغ فيه درامياً.
-3. الأصالة التامة: كلمات جديدة 100% بنسبة تطابق أقل من 5% مع الأصل. تجنب تماماً كلمات الأصل: "{orig_transcript[:240]}"
-4. الإيقاع والمدة: {num_scenes} أشطر موزونة بدقة لتُغنّى في {target_dur:.0f} ثانية (42–53 ثانية) وتبدأ فوراً بوسم {SUNO_ZERO_INTRO_TAG}.
-5. النمط البصري الإجباري: {style_spec['label_ar']} ({style_spec['prompt_prefix']}).
-6. التصاعد الدرامي: Setup (0-3) -> Escalation (4-7) -> Hilarious Twist في الثانية 46-48 (8-9) مع Character Bible ثابتة.
+[المعايير الإبداعية والهندسية والأخلاقية الإلزامية]
+1. تفريغ ومحاكاة الوزن والبحر التراثي: ادرس المقطع التراثي المرفق والنص المستخرج منه ("{orig_transcript[:240]}") والتقط وزنه وقافيته وبحره الشعري بدقة.
+2. كلمات جديدة مرادفة وموازية: ألّف كلمات جديدة تماماً 100% (نسبة تطابق أقل من 5% مع الأصل) تسير على نفس الوزن والقافية والبحر الشعري للأصل التراثي.
+3. الأسلوب العاطفي والمرح المؤدب: اجعل الكلمات بأسلوب مرح ولطيف جداً، وفيه لمسة حب ومودة وعاطفة دافئة لطيفة وفكرة إبداعية طريفة ومؤدبة تماماً (100% محتوى عائلي راقٍ غير مبتذل إطلاقاً، وخالٍ من أي بذاءة أو إساءة دينية أو قبلية).
+4. التشكيل العربي الكامل: يجب كتابة جميع أبيات `display_lyric_lines` بتشكيل عربي كامل ودقيق للترجمة المتزامنة على الشاشة، وأن تبدأ `suno_lyric_lines` بوسم {SUNO_ZERO_INTRO_TAG} لدخول الغناء مباشرة من الثانية 0.0 بدون مقدمة موسيقية.
+5. الإيقاع والمدة: {num_scenes} أشطر موزونة بدقة لتُغنّى في {target_dur:.0f} ثانية (38–55 ثانية كحد أقصى — أقل من دقيقة قطعاً).
+6. تصميم الفيديو الكرتوني الساخر: {style_spec['label_ar']} ({style_spec['prompt_prefix']}). حوّل معاني الكلمات العاطفية المرحة إلى 10 مشاهد كرتونية طريفة ومضحكة بأسلوب Setup (0-3) -> Escalation (4-7) -> قفلة لطيفة مضحكة في المشاهد 8-9 مع الحفاظ على ثبات الشخصية الكرتونية (Character Bible).
 
 أرجع JSON صارم فقط بهذه البنية:
 {{
-  "story_premise_ar": "ملخص الموقف الساخر الراقي بالعربية",
-  "character_bible": "Detailed consistent English character description",
+  "story_premise_ar": "ملخص الفكرة المرحة اللطيفة بالعربية",
+  "character_bible": "Detailed consistent English cartoon character description in modest traditional attire",
   "suno_lyric_lines": ["{num_scenes} أشطر مكتوبة حرفياً وفق قواعد النطق لـ Suno أعلاه"],
-  "display_lyric_lines": ["نفس الـ {num_scenes} أشطر مكتوبة بإملاء عربي جميل واضح للترجمة على الشاشة"],
-  "suno_style_prompt": "English Suno v6 music style tags including immediate vocal entry, zero intro",
+  "display_lyric_lines": ["نفس الـ {num_scenes} أشطر مكتوبة بإملاء عربي واضح وتشكيل عربي كامل للترجمة المتزامنة"],
+  "suno_style_prompt": "English Suno v6 music style tags matching heritage maqam, immediate vocal entry from 0.0s, zero instrumental intro",
   "scenes": [
     {{
       "scene_index": 0,
-      "lyric_line": "الشطر المخصص للعرض على الشاشة",
-      "visual_prompt": "Detailed English visual prompt starting with style prefix and character_bible",
+      "lyric_line": "الشطر المشكول بالكامل للعرض المتزامن على الشاشة",
+      "visual_prompt": "Detailed English comedic cartoon scene description starting with style prefix and character_bible",
       "character_expression": "dramatic_shock|stoic_pride|sweating_panic|ecstatic_triumph|deadpan_stare|sheepish_grin",
       "camera_motion": "crash_zoom|comic_shake|whip_pan|parallax_push|freeze_frame",
       "comedy_fx": "none|speedlines|shock_flash|freeze_twist",
@@ -697,12 +697,12 @@ class GeminiShowrunner:
     }}
   ],
   "metadata": {{
-    "tiktok_title": "عنوان فيروسي قصير بالعربية",
-    "tiktok_hashtags": ["#تراث_ساخر", "..."],
-    "youtube_title": "عنوان يوتيوب شورتس",
-    "youtube_description": "وصف مختصر",
+    "tiktok_title": "عنوان فيروسي قصير مرح بالعربية",
+    "tiktok_hashtags": ["#تراث_ساخر", "#شيلة", "#كوميديا_عائلية", "..."],
+    "youtube_title": "عنوان يوتيوب شورتس #Shorts",
+    "youtube_description": "وصف مختصر مرح",
     "youtube_hashtags": ["#Shorts", "#تراث_ساخر"],
-    "instagram_caption": "وصف ريلز جذاب",
+    "instagram_caption": "وصف ريلز جذاب لطيف",
     "instagram_hashtags": ["#ريلز", "#تراث_ساخر"]
   }}
 }}"""
@@ -726,8 +726,7 @@ class GeminiShowrunner:
         }
         async with httpx.AsyncClient(timeout=45.0) as client:
             for cur_model in models_to_try:
-                key_for_call = (settings.ultra_gemini_key() or api_key) if ("carbon" in cur_model or "pro" in cur_model) else api_key
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{cur_model}:generateContent?key={key_for_call}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{cur_model}:generateContent?key={api_key}"
                 try:
                     resp = await client.post(url, json=payload)
                     if resp.status_code != 200:

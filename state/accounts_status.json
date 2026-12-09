@@ -1,0 +1,34 @@
+{
+  "updated_at": "2026-12-09T00:30:00Z",
+  "autopilot_enabled": false,
+  "accounts": {
+    "suno": {
+      "label": "Suno",
+      "handle": "@commandingtechnology791",
+      "secret": "SUNO_COOKIES_JSON",
+      "connected": false,
+      "updated_at": null
+    },
+    "tiktok": {
+      "label": "TikTok",
+      "handle": "@azizalsaleem",
+      "secret": "TIKTOK_COOKIES_JSON",
+      "connected": false,
+      "updated_at": null
+    },
+    "youtube": {
+      "label": "YouTube",
+      "handle": "@aljohani_studio",
+      "secret": "YOUTUBE_COOKIES_JSON",
+      "connected": false,
+      "updated_at": null
+    },
+    "instagram": {
+      "label": "Instagram",
+      "handle": "@abdulaziz_aljohani1",
+      "secret": "INSTAGRAM_COOKIES_JSON",
+      "connected": false,
+      "updated_at": null
+    }
+  }
+}

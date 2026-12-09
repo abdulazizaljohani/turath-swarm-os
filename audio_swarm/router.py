@@ -59,7 +59,7 @@ class AudioSwarmRouter:
         job_id: Optional[str] = None,
         prefer_local_dsp: bool = False,
     ) -> AudioGenerationResult:
-        raw_out = TEMP_DIR / f"raw_audio_{job_id or uuid.uuid4().hex[:8]}.wav"
+        raw_out = TEMP_DIR / f"raw_audio_{job_id or uuid.uuid4().hex[:8]}.mp3"
         final_out = CLIPS_DIR / f"master_{job_id or uuid.uuid4().hex[:8]}.wav"
 
         priority: List[str] = list(

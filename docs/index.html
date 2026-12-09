@@ -3,736 +3,466 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1012" />
+  <meta name="theme-color" content="#0e1013" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>TURATH-SWARM — غرفة قيادة GitHub السحابية (صفر مساحة)</title>
+  <title>استديو عبدالعزيز الجهني — المصنع التلقائي</title>
+  <meta name="description" content="لوحة متابعة الإنتاج والنشر التلقائي لاستديو عبدالعزيز الجهني على الجوال." />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1012;
-      --surface: #17191d;
-      --elev: #1f2228;
-      --line: rgba(242, 239, 233, 0.09);
+      --bg: #0e1013;
+      --surface: #171a20;
+      --elev: #1f232b;
+      --line: rgba(242, 239, 233, 0.1);
       --ink: #f2efe9;
       --muted: #9e998f;
-      --brass: #d6a44c;
+      --brass: #d4a24c;
       --green: #24a96c;
-      --red: #df5454;
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
-      background: var(--bg); color: var(--ink);
-      font-family: "Cairo", "Segoe UI", sans-serif; line-height: 1.55;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Cairo", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 16px; }
-    .hdr {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    .wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    .logo { display: flex; align-items: center; gap: 12px; }
-    .mark {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: linear-gradient(145deg, #d6a44c, #9b6c22); color: #12100d;
-      display: grid; place-items: center; font-weight: 800;
+    header {
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
     }
-    h1 { margin: 0; font-size: 1.05rem; font-weight: 800; }
-    .sub { font-size: 0.78rem; color: var(--muted); }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
     .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .card h2 { margin: 0 0 6px; font-size: 0.98rem; font-weight: 800; }
-    .card p { margin: 0 0 12px; font-size: 0.82rem; color: var(--muted); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
-    .kpi { background: var(--elev); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
-    .kpi strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-    .green { color: var(--green); }
-    .brass { color: var(--brass); }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line);
-      background: var(--elev); color: var(--ink); font-family: inherit; font-size: 0.86rem;
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
     }
-    .btn {
-      padding: 10px 16px; border-radius: 9px; border: 1px solid var(--line);
-      background: var(--elev); color: var(--ink); font-family: inherit; font-weight: 700;
-      font-size: 0.86rem; cursor: pointer;
+    .acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .btn-primary { background: var(--brass); color: #14110b; border-color: transparent; }
-    .btn-green { background: rgba(36, 169, 108, 0.16); color: var(--green); border-color: rgba(36, 169, 108, 0.35); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .acc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--elev);
+      border: 1px solid var(--line);
+    }
+    .acc-name {
+      display: flex;
+      flex-direction: column;
+    }
+    .acc-name strong {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .acc-handle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      direction: ltr;
+      text-align: right;
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(212, 162, 76, 0.14);
+      color: var(--brass);
+    }
+    .badge.ok {
+      background: rgba(36, 169, 108, 0.16);
+      color: var(--green);
+    }
+    .btn-primary {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--brass);
+      color: #14110b;
+      font-family: inherit;
+      font-size: 1.06rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .btn-secondary {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--elev);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--elev);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .toggle-meta strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .toggle-meta span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .switch {
+      position: relative;
+      width: 56px;
+      height: 32px;
+      border-radius: 999px;
+      background: #2f3540;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform 0.2s ease;
+    }
+    .switch.on {
+      background: var(--green);
+    }
+    .switch.on::after {
+      transform: translateX(24px);
+    }
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .pub-item {
-      padding: 12px; border-radius: 10px; background: var(--elev); border: 1px solid var(--line);
-      display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--elev);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .pill {
-      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-      background: rgba(36, 169, 108, 0.16); color: var(--green);
+    .pub-title {
+      font-size: 0.98rem;
+      font-weight: 800;
     }
-    .pill-warn { background: rgba(214, 164, 76, 0.15); color: var(--brass); }
-    a { color: var(--brass); text-decoration: none; font-weight: 700; }
-    .mini-link {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
-      padding: 6px 11px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
-      background: rgba(214, 164, 76, 0.14); border: 1px solid rgba(214, 164, 76, 0.35); color: var(--brass);
+    .pub-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
     }
-    .sec-group {
-      border: 1px solid var(--line); border-radius: 11px; padding: 12px;
-      background: rgba(255, 255, 255, 0.015); margin-top: 10px;
+    .pub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
     }
-    .sec-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 8px;
+    .pub-link {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(212, 162, 76, 0.14);
+      color: var(--brass);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
     }
-    .sec-head strong { font-size: 0.88rem; }
-    .lbl-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-    .lbl-row label { margin-bottom: 0; }
-    .lbl-row a { font-size: 0.74rem; }
     .toast {
-      position: fixed; bottom: 18px; left: 18px; right: 18px; max-width: 440px; margin: 0 auto;
-      padding: 11px 14px; border-radius: 10px; background: var(--elev); border: 1px solid var(--brass);
-      text-align: center; font-size: 0.84rem; font-weight: 700; display: none; z-index: 99;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 18px;
+      max-width: 432px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #20252e;
+      border: 1px solid var(--brass);
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+      z-index: 50;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hdr">
-      <div class="logo">
-        <div class="mark">TS</div>
-        <div>
-          <h1>TURATH-SWARM — السحابة عبر GitHub</h1>
-          <div class="sub">مضبوط على 120 عملاً يومياً (5 عمال متوازيين × 24 ساعة) بهوية استديو عبدالعزيز الجهني — ثم حذف فوري للملفات (0MB)</div>
-        </div>
-      </div>
-      <span class="pill">مساحة التخزين المحتفظ بها: 0.0 MB</span>
+  <main class="wrap">
+    <header>
+      <h1>استديو عبدالعزيز الجهني — المصنع التلقائي</h1>
+      <p class="sub">إدارة سحابية مجانية • حذف فوري بعد النشر (0 MB)</p>
     </header>
 
-    <section class="card">
-      <h2>إحصائيات المصنع السحابي المباشرة</h2>
-      <p>يتم الحذف التلقائي لكل فيديو وصوت ومشهد فور انتهاء النشر في المنصات الثلاث.</p>
-      <div class="kpis">
-        <div class="kpi"><span>إجمالي المُنتَج</span><strong id="st-produced" class="brass">0</strong></div>
-        <div class="kpi"><span>تيك توك (#1)</span><strong id="st-tt" class="green">0</strong></div>
-        <div class="kpi"><span>يوتيوب Shorts (#2)</span><strong id="st-yt" class="green">0</strong></div>
-        <div class="kpi"><span>إنستغرام Reels (#3)</span><strong id="st-ig" class="green">0</strong></div>
-        <div class="kpi"><span>المساحة المحرّرة بالحذف</span><strong id="st-reclaimed">0 MB</strong></div>
-        <div class="kpi"><span>المحتفظ به على GitHub</span><strong class="green">0.0 MB</strong></div>
+    <section id="accounts-card" class="card" aria-label="حالة الحسابات الأربعة">
+      <h2>حالة الحسابات الأربعة</h2>
+      <div id="acc-list" class="acc-list">
+        <div class="acc-row">
+          <div class="acc-name"><strong>Suno</strong><span class="acc-handle">@commandingtechnology791</span></div>
+          <span id="badge-suno" class="badge">بانتظار الدخول</span>
+        </div>
+        <div class="acc-row">
+          <div class="acc-name"><strong>TikTok</strong><span class="acc-handle">@azizalsaleem</span></div>
+          <span id="badge-tiktok" class="badge">بانتظار الدخول</span>
+        </div>
+        <div class="acc-row">
+          <div class="acc-name"><strong>YouTube</strong><span class="acc-handle">@aljohani_studio</span></div>
+          <span id="badge-youtube" class="badge">بانتظار الدخول</span>
+        </div>
+        <div class="acc-row">
+          <div class="acc-name"><strong>Instagram</strong><span class="acc-handle">@abdulaziz_aljohani1</span></div>
+          <span id="badge-instagram" class="badge">بانتظار الدخول</span>
+        </div>
+      </div>
+      <a id="bridge-link" class="btn-secondary" href="https://t.me/musicsunobotvideobot" style="display:none;">فتح بوابة تسجيل الدخول</a>
+    </section>
+
+    <section id="controls-card" class="card" aria-label="التحكم السريع">
+      <h2>التحكم بالتشغيل</h2>
+      <button id="btn-produce-now" class="btn-primary" type="button">إنتاج ونشر عمل جديد الآن</button>
+      <div id="toggle-autopilot" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+        <div class="toggle-meta">
+          <strong>التشغيل التلقائي المستمر</strong>
+          <span id="autopilot-label">الحالة: متوقف</span>
+        </div>
+        <div id="autopilot-switch" class="switch" aria-hidden="true"></div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>🔗 ربط التطبيق بمستودع GitHub (مطلوب لمرة واحدة)</h2>
-      <p>أدخل رمز <code>ghp_...</code> لحفظ مفاتيحك المشفّرة في GitHub وإطلاق الدفعات من جوالك.</p>
-      <div class="grid2">
-        <div>
-          <label for="gh-repo">مستودع GitHub (owner/repo)</label>
-          <input id="gh-repo" dir="ltr" placeholder="abdulazizaljohani/turath-swarm-os" />
-        </div>
-        <div>
-          <label for="gh-token">رمز ربط الجوال بـ GitHub (ghp_... — مطلوب لمرة واحدة لحفظ المفاتيح والتشغيل)</label>
-          <input id="gh-token" type="password" dir="ltr" placeholder="ghp_... أو github_pat_..." />
-          <a href="https://github.com/settings/tokens/new?description=TURATH-SWARM-Android&scopes=repo,workflow" target="_blank" rel="noopener" class="mini-link">🔗 استخراج رمز ghp_ جاهز الصلاحيات بضغطة واحدة ↗</a>
-        </div>
+    <section id="recent-works-card" class="card" aria-label="آخر الأعمال المنشورة">
+      <h2>آخر الأعمال المنشورة</h2>
+      <div id="pubs-list" class="pub-list">
+        <p class="sub">جاري تحميل السجل...</p>
       </div>
     </section>
-
-    <section class="card">
-      <div class="sec-head">
-        <div>
-          <h2>🔑 خزنة المفاتيح والحسابات ($0 استضافة ونشر مجاني 100%)</h2>
-          <p style="margin-bottom:0;">أدخل رمز <code>ghp_...</code> أعلاه مرة واحدة، ثم الصق مفاتيحك واضغط <strong>حفظ وتشفير في GitHub</strong> — كل الاستضافة والنشر مجانية 100% ما عدا حسابك في Suno واشتراكك ألترا.</p>
-        </div>
-        <button id="btn-check-secrets" class="btn btn-green" type="button">فحص حالة المفاتيح 🔄</button>
-      </div>
-
-      <div class="sec-group" style="border-color: rgba(214, 164, 76, 0.45);">
-        <div class="sec-head">
-          <strong>1. جيميناي كاربون ألترا (GEMINI_ULTRA_API_KEY — تأليف القصائد وتصميم مشاهد الفيديو عبر gemini-4-carbon)</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-GEMINI_ULTRA_API_KEY" class="pill pill-warn">Ultra: غير مفحوص</span>
-            <span id="st-sec-GEMINI_API_KEYS" class="pill pill-warn">Backup: غير مفحوص</span>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <div class="lbl-row">
-              <label for="sec-GEMINI_ULTRA_API_KEY">GEMINI_ULTRA_API_KEY (مفتاح اشتراكك ألترا لـ gemini-4-carbon)</label>
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">استخراج مفتاح ألترا ↗</a>
-            </div>
-            <input id="sec-GEMINI_ULTRA_API_KEY" type="password" dir="ltr" placeholder="AIzaSy... (Google AI Ultra)" />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-GEMINI_API_KEYS">GEMINI_API_KEYS (مفتاح احتياطي/إضافي)</label>
-            </div>
-            <input id="sec-GEMINI_API_KEYS" type="password" dir="ltr" placeholder="AIzaSy... / AQ...." />
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-group">
-        <div class="sec-head">
-          <strong>2. الغناء التراثي وحماية الرصيد (حساب Suno الخاص بك)</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-SUNO_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
-            <span id="st-sec-SUNO_API_KEY" class="pill pill-warn">API: غير مفحوص</span>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <div class="lbl-row">
-              <label for="sec-SUNO_COOKIES_JSON">SUNO_COOKIES_JSON (Export من Cookie-Editor)</label>
-              <span>
-                <a href="https://suno.com/create" target="_blank" rel="noopener">فتح Suno ↗</a>
-                •
-                <a href="https://play.google.com/store/apps/details?id=site.mises.browser" target="_blank" rel="noopener">متصفح Mises للأندرويد ↗</a>
-                •
-                <a href="https://chromewebstore.google.com/detail/cookie-editor/hlkenndednhfkekhgcdicdfddnkalmdm" target="_blank" rel="noopener">Cookie-Editor ↗</a>
-              </span>
-            </div>
-            <textarea id="sec-SUNO_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"__session",...}] أو سلسلة Cookie كاملة'></textarea>
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-SUNO_API_KEY">SUNO_API_KEY (اختياري)</label>
-            </div>
-            <input id="sec-SUNO_API_KEY" type="password" dir="ltr" placeholder="اختياري" />
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-group">
-        <div class="sec-head">
-          <strong>3. استلام الفيديوهات وتقارير الجوال ($0 مجاني عبر تليجرام)</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-TELEGRAM_BOT_TOKEN" class="pill pill-warn">Bot Token: غير مفحوص</span>
-            <span id="st-sec-TELEGRAM_ALLOWED_CHAT_IDS" class="pill pill-warn">Chat ID: غير مفحوص</span>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <div class="lbl-row">
-              <label for="sec-TELEGRAM_BOT_TOKEN">TELEGRAM_BOT_TOKEN</label>
-              <a href="https://t.me/BotFather" target="_blank" rel="noopener">فتح @BotFather ↗</a>
-            </div>
-            <input id="sec-TELEGRAM_BOT_TOKEN" type="password" dir="ltr" placeholder="محفوظ مسبقاً (@musicsunobotvideobot)" />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-TELEGRAM_ALLOWED_CHAT_IDS">TELEGRAM_ALLOWED_CHAT_IDS</label>
-            </div>
-            <input id="sec-TELEGRAM_ALLOWED_CHAT_IDS" dir="ltr" placeholder="486526460 — محفوظ مسبقاً" />
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-group">
-        <div class="sec-head">
-          <strong>4. تيك توك — الأولوية #1 (مجاني 100% بدون أي اشتراكات استضافة $0 للأبد)</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-TIKTOK_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
-            <span id="st-sec-TIKTOK_ACCESS_TOKEN" class="pill pill-warn">API: غير مفحوص</span>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <div class="lbl-row">
-              <label for="sec-TIKTOK_COOKIES_JSON">TIKTOK_COOKIES_JSON (مجاني بالكوكيز — Export من TikTok Studio)</label>
-              <a href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">TikTok Studio ↗</a>
-            </div>
-            <textarea id="sec-TIKTOK_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-TIKTOK_ACCESS_TOKEN">أو TIKTOK_ACCESS_TOKEN (API الرسمي المجاني)</label>
-              <a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">بوابة مطوري تيك توك ↗</a>
-            </div>
-            <input id="sec-TIKTOK_ACCESS_TOKEN" type="password" dir="ltr" placeholder="act...." />
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-group">
-        <div class="sec-head">
-          <strong>5. يوتيوب Shorts — الأولوية #2 (مجاني 100% $0 للأبد عبر الكوكيز أو API الرسمي)</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-YOUTUBE_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
-            <span id="st-sec-YOUTUBE_CLIENT_ID" class="pill pill-warn">Client ID: غير مفحوص</span>
-            <span id="st-sec-YOUTUBE_CLIENT_SECRET" class="pill pill-warn">Secret: غير مفحوص</span>
-            <span id="st-sec-YOUTUBE_REFRESH_TOKEN" class="pill pill-warn">Refresh: غير مفحوص</span>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <div class="lbl-row">
-              <label for="sec-YOUTUBE_COOKIES_JSON">YOUTUBE_COOKIES_JSON (مجاني بالكوكيز — Export من YouTube Studio)</label>
-              <a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio ↗</a>
-            </div>
-            <textarea id="sec-YOUTUBE_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"SAPISID",...}]'></textarea>
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-YOUTUBE_CLIENT_ID">أو YOUTUBE_CLIENT_ID (API الرسمي المجاني)</label>
-              <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3 ↗</a>
-            </div>
-            <input id="sec-YOUTUBE_CLIENT_ID" type="password" dir="ltr" placeholder="...apps.googleusercontent.com" />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-YOUTUBE_CLIENT_SECRET">YOUTUBE_CLIENT_SECRET</label>
-            </div>
-            <input id="sec-YOUTUBE_CLIENT_SECRET" type="password" dir="ltr" placeholder="GOCSPX-..." />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-YOUTUBE_REFRESH_TOKEN">YOUTUBE_REFRESH_TOKEN</label>
-              <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noopener">OAuth Playground ↗</a>
-            </div>
-            <input id="sec-YOUTUBE_REFRESH_TOKEN" type="password" dir="ltr" placeholder="1//0..." />
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-group">
-        <div class="sec-head">
-          <strong>6. إنستغرام Reels — الأولوية #3 (مجاني 100% $0 للأبد عبر الكوكيز أو Meta Graph API)</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-INSTAGRAM_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
-            <span id="st-sec-IG_ACCESS_TOKEN" class="pill pill-warn">Token: غير مفحوص</span>
-            <span id="st-sec-IG_USER_ID" class="pill pill-warn">User ID: غير مفحوص</span>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <div class="lbl-row">
-              <label for="sec-INSTAGRAM_COOKIES_JSON">INSTAGRAM_COOKIES_JSON (مجاني بالكوكيز — Export من Instagram)</label>
-              <a href="https://www.instagram.com/" target="_blank" rel="noopener">فتح Instagram ↗</a>
-            </div>
-            <textarea id="sec-INSTAGRAM_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-IG_ACCESS_TOKEN">أو IG_ACCESS_TOKEN (Meta Graph API المجاني)</label>
-              <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Meta Graph Explorer ↗</a>
-            </div>
-            <input id="sec-IG_ACCESS_TOKEN" type="password" dir="ltr" placeholder="EAAG..." />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-IG_USER_ID">IG_USER_ID (رقم حساب الأعمال)</label>
-            </div>
-            <input id="sec-IG_USER_ID" dir="ltr" placeholder="178414..." />
-          </div>
-        </div>
-      </div>
-
-      <div class="row">
-        <button id="btn-save-secrets" class="btn btn-primary" type="button">حفظ وتشفير في GitHub 🔐</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>إطلاق فوري أو تعديل حر من جوالك الأندرويد (GitHub Actions)</h2>
-      <p>المصنع يعمل تلقائياً كل ساعة 24/7 بمعدل 5 عمال متوازيين (120 عملاً يومياً) بهوية استديو عبدالعزيز الجهني — ويمكنك هنا إطلاق حلقة إضافية فورية أو فرض لهجة أو عنوان أو كلمات مخصصة متى أردت.</p>
-
-      <div class="grid2">
-        <div>
-          <label for="in-region">اللهجة العربية (قواعد Suno الصارمة)</label>
-          <select id="in-region">
-            <option value="auto">تدوير تلقائي بين اللهجات السبع</option>
-            <option value="saudi_gulf">1. السعودية والخليجية (نجدي/خليجي/حجازي/جنوبي)</option>
-            <option value="yemeni">2. اليمنية (صنعاني/حضرمي/لحجي/تهامي)</option>
-            <option value="iraqi">3. العراقية (مقام/بستة/چ و گ)</option>
-            <option value="levantine">4. الشامية (مدني/بدوي)</option>
-            <option value="egyptian">5. المصرية (قاهري/صعيدي)</option>
-            <option value="maghrebi">6. المغاربية (تسكين الأوائل و گ)</option>
-            <option value="classical_fusha">7. العربية الفصحى (تشكيل كامل إجباري)</option>
-          </select>
-        </div>
-        <div>
-          <label for="in-style">النمط البصري الكوميدي</label>
-          <select id="in-style">
-            <option value="auto">روليت تلقائي (6 أنماط)</option>
-            <option value="pixar_3d_satire">كرتون 3D بيكسار ساخر</option>
-            <option value="arabic_2d_caricature">كاريكاتير عربي 2D</option>
-            <option value="claymation_comedy">صلصال Claymation</option>
-            <option value="dramatic_comedy_anime">أنمي كوميدي مبالغ</option>
-            <option value="deadpan_live_action">تمثيل واقعي Deadpan</option>
-            <option value="retro_vhs_comedy">كوميديا VHS ثمانينات</option>
-          </select>
-        </div>
-        <div>
-          <label for="in-count">عدد الفيديوهات لكل عامل</label>
-          <select id="in-count">
-            <option value="1">1 فيديو</option>
-            <option value="2">2 فيديو</option>
-            <option value="3">3 فيديوهات</option>
-            <option value="4">4 فيديوهات</option>
-          </select>
-        </div>
-        <div>
-          <label for="in-mode">وضع الفيديو</label>
-          <select id="in-mode">
-            <option value="zero_cost_25d">Zero-Cost 2.5D ($0)</option>
-            <option value="hybrid_hook_25d">Hybrid Hook + 2.5D</option>
-            <option value="turbo_api">Turbo API (LTX-2)</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="margin-top:10px;">
-        <label for="in-title">عنوان مخصص اختياري (اتركه فارغاً للتلقائي)</label>
-        <input id="in-title" placeholder="مثال: قصيدة نبطية في رثاء الميكروويف 😂☕" />
-      </div>
-      <div style="margin-top:10px;">
-        <label for="in-lyrics">كلمات مخصصة اختيارية (اتركها فارغة للتأليف التلقائي بـ Gemini)</label>
-        <textarea id="in-lyrics" rows="3" placeholder="اكتب الأبيات هنا إذا أردت التدخل يدوياً..."></textarea>
-      </div>
-
-      <div class="row">
-        <button id="btn-launch" class="btn btn-primary" type="button">إطلاق الإنتاج والنشر والحذف الآن 🚀</button>
-        <button id="btn-dry" class="btn" type="button">تشغيل اختباري (Dry Run)</button>
-        <button id="btn-refresh" class="btn btn-green" type="button">تحديث السجل والعمليات</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>آخر العمليات الجارية على GitHub Actions</h2>
-      <div id="runs-list"><div class="sub">أدخل اسم المستودع والرمز واضغط "تحديث السجل والعمليات" لعرض المهام الحية.</div></div>
-    </section>
-
-    <section class="card">
-      <h2>آخر المنشورات الحية (تم حذف ملفاتها من GitHub فوراً بعد النشر)</h2>
-      <div id="pubs-list"><div class="sub">جاري تحميل سجل المنشورات...</div></div>
-    </section>
-  </div>
+  </main>
 
   <div id="toast" class="toast"></div>
-  <script type="module">
-    import nacl from "https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/+esm";
-    import blake from "https://cdn.jsdelivr.net/npm/blakejs@1.2.1/+esm";
 
+  <script>
     const $ = (id) => document.getElementById(id);
-    function toast(msg) {
+    const BOT_HANDLE = "musicsunobotvideobot";
+    let autopilotState = false;
+
+    function showToast(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(t._tm);
-      t._tm = setTimeout(() => (t.style.display = "none"), 4000);
+      t._tm = setTimeout(() => { t.style.display = "none"; }, 4200);
     }
 
-    // Auto-detect owner/repo when hosted on GitHub Pages (owner.github.io/repo/)
-    const hostParts = location.hostname.split(".");
-    const pathParts = location.pathname.split("/").filter(Boolean);
-    const guessedRepo =
-      hostParts.length >= 3 && hostParts[1] === "github" && pathParts.length >= 1
-        ? `${hostParts[0]}/${pathParts[0]}`
-        : "";
-
-    $("gh-repo").value = localStorage.getItem("turath_gh_repo") || guessedRepo;
-    $("gh-token").value = localStorage.getItem("turath_gh_token") || "";
-
-    function saveCreds() {
-      localStorage.setItem("turath_gh_repo", $("gh-repo").value.trim());
-      localStorage.setItem("turath_gh_token", $("gh-token").value.trim());
-    }
-
-    const SECRET_NAMES = [
-      "GEMINI_ULTRA_API_KEY",
-      "GEMINI_API_KEYS",
-      "UPLOAD_POST_API_KEY",
-      "SUNO_COOKIES_JSON",
-      "SUNO_API_KEY",
-      "TELEGRAM_BOT_TOKEN",
-      "TELEGRAM_ALLOWED_CHAT_IDS",
-      "TIKTOK_ACCESS_TOKEN",
-      "TIKTOK_COOKIES_JSON",
-      "YOUTUBE_CLIENT_ID",
-      "YOUTUBE_CLIENT_SECRET",
-      "YOUTUBE_REFRESH_TOKEN",
-      "YOUTUBE_COOKIES_JSON",
-      "IG_ACCESS_TOKEN",
-      "IG_USER_ID",
-      "INSTAGRAM_COOKIES_JSON",
-    ];
-
-    function bytesToBase64(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    function parseBridgeFromHash() {
+      const h = (location.hash || "").replace(/^#/, "");
+      if (!h) return;
+      const params = new URLSearchParams(h);
+      const b = params.get("bridge");
+      const k = params.get("k");
+      if (b && b.startsWith("https://")) {
+        localStorage.setItem("turath_bridge_url", b.replace(/\/+$/, ""));
       }
-      return btoa(bin);
-    }
-
-    function base64ToBytes(b64) {
-      const bin = atob(b64);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
-    }
-
-    function sealForGitHub(plainText, base64PubKey) {
-      const pubKey = base64ToBytes(base64PubKey);
-      const msgBytes = new TextEncoder().encode(plainText);
-      const kp = nacl.box.keyPair();
-      const nonceInput = new Uint8Array(64);
-      nonceInput.set(kp.publicKey, 0);
-      nonceInput.set(pubKey, 32);
-      const nonce = blake.blake2b(nonceInput, null, 24);
-      const cipher = nacl.box(msgBytes, nonce, pubKey, kp.secretKey);
-      const sealed = new Uint8Array(32 + cipher.length);
-      sealed.set(kp.publicKey, 0);
-      sealed.set(cipher, 32);
-      return bytesToBase64(sealed);
-    }
-
-    async function refreshSecretStatuses() {
-      const repo = $("gh-repo").value.trim();
-      const tok = $("gh-token").value.trim();
-      if (!repo || !tok) return;
-      try {
-        const r = await fetch(`https://api.github.com/repos/${repo}/actions/secrets?per_page=100`, {
-          headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${tok}`,
-          },
-        });
-        if (!r.ok) {
-          if (r.status === 401 || r.status === 403) {
-            toast("تأكد أن رمز ghp_ يملك صلاحية repo لقراءة وحفظ المفاتيح");
-          }
-          return;
-        }
-        const data = await r.json();
-        const existing = new Set((data.secrets || []).map((s) => s.name));
-        for (const name of SECRET_NAMES) {
-          const badge = $(`st-sec-${name}`);
-          if (!badge) continue;
-          const prefix = badge.textContent.includes(":") ? badge.textContent.split(":")[0] + ": " : "";
-          if (existing.has(name)) {
-            badge.className = "pill";
-            badge.textContent = `${prefix}✅ محفوظ في GitHub`;
-          } else {
-            badge.className = "pill pill-warn";
-            badge.textContent = `${prefix}⚪ غير مضاف`;
-          }
-        }
-      } catch (_) {}
-    }
-
-    async function saveVaultSecrets() {
-      saveCreds();
-      const repo = $("gh-repo").value.trim();
-      const tok = $("gh-token").value.trim();
-      if (!repo || !tok) {
-        toast("أدخل مستودع GitHub ورمز ghp_... أولاً من القسم أعلاه");
-        return;
+      if (k) {
+        localStorage.setItem("turath_bridge_key", k);
       }
-
-      const entries = [];
-      for (const name of SECRET_NAMES) {
-        const el = $(`sec-${name}`);
-        if (!el) continue;
-        const val = el.value.trim();
-        if (val) entries.push([name, val, el]);
+      if (b || k) {
+        history.replaceState(null, "", location.pathname);
       }
-      if (!entries.length) {
-        toast("أدخل مفتاحاً واحداً على الأقل قبل الحفظ");
-        return;
+    }
+
+    function getBridge() {
+      const url = (localStorage.getItem("turath_bridge_url") || "").trim();
+      const key = (localStorage.getItem("turath_bridge_key") || "").trim();
+      return url && key ? { url, key } : null;
+    }
+
+    function applyStatusData(data) {
+      if (!data) return;
+      const accs = data.accounts || {};
+      for (const id of ["suno", "tiktok", "youtube", "instagram"]) {
+        const badge = $(`badge-${id}`);
+        if (!badge || !accs[id]) continue;
+        const ok = Boolean(accs[id].connected);
+        badge.className = ok ? "badge ok" : "badge";
+        badge.textContent = ok ? "متصل" : "بانتظار الدخول";
       }
+      autopilotState = Boolean(data.autopilot_enabled);
+      $("toggle-autopilot").setAttribute("aria-checked", String(autopilotState));
+      $("autopilot-switch").className = autopilotState ? "switch on" : "switch";
+      $("autopilot-label").textContent = autopilotState ? "الحالة: مفعل كل ساعة" : "الحالة: متوقف";
+    }
 
-      const btn = $("btn-save-secrets");
-      btn.disabled = true;
-      btn.textContent = "جاري التشفير والحفظ في GitHub...";
-      try {
-        const pkResp = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/public-key`, {
-          headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${tok}`,
-          },
-        });
-        if (!pkResp.ok) {
-          const err = await pkResp.text();
-          toast("تعذر جلب مفتاح التشفير: " + err.slice(0, 120));
-          return;
-        }
-        const { key_id, key } = await pkResp.json();
-
-        let savedCount = 0;
-        for (const [name, val, el] of entries) {
-          const encrypted_value = sealForGitHub(val, key);
-          const putResp = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/${name}`, {
-            method: "PUT",
-            headers: {
-              Accept: "application/vnd.github+json",
-              Authorization: `Bearer ${tok}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ encrypted_value, key_id }),
-          });
-          if (!putResp.ok) {
-            const err = await putResp.text();
-            toast(`فشل حفظ ${name}: ${err.slice(0, 110)}`);
+    async function loadStatus() {
+      const bridge = getBridge();
+      if (bridge) {
+        const linkEl = $("bridge-link");
+        linkEl.href = `${bridge.url}/?k=${encodeURIComponent(bridge.key)}`;
+        linkEl.style.display = "flex";
+        try {
+          const r = await fetch(`${bridge.url}/api/status?k=${encodeURIComponent(bridge.key)}`);
+          if (r.ok) {
+            applyStatusData(await r.json());
             return;
           }
-          el.value = "";
-          savedCount++;
-        }
-
-        toast(`✅ تم تشفير وحفظ ${savedCount} مفتاح في GitHub Secrets بنجاح!`);
-        await refreshSecretStatuses();
-      } catch (e) {
-        toast("خطأ أثناء التشفير أو الإرسال: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "حفظ وتشفير في GitHub 🔐";
+        } catch (_) {}
       }
+      try {
+        const r = await fetch(`./state/accounts_status.json?t=${Date.now()}`);
+        if (r.ok) applyStatusData(await r.json());
+      } catch (_) {}
     }
 
     async function loadLedger() {
       try {
-        const res = await fetch(`./state/ledger.json?t=${Date.now()}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        const s = data.stats || {};
-        $("st-produced").textContent = s.total_produced || 0;
-        $("st-tt").textContent = s.total_published_tiktok || 0;
-        $("st-yt").textContent = s.total_published_youtube || 0;
-        $("st-ig").textContent = s.total_published_instagram || 0;
-        $("st-reclaimed").textContent = `${Number(s.total_reclaimed_mb || 0).toFixed(1)} MB`;
-
+        const r = await fetch(`./state/ledger.json?t=${Date.now()}`);
+        if (!r.ok) return;
+        const data = await r.json();
         const pubs = data.recent_publications || [];
         if (!pubs.length) {
-          $("pubs-list").innerHTML = `<div class="sub">لا توجد منشورات مسجّلة بعد — اضغط "إطلاق الإنتاج والنشر والحذف الآن" لبدء أول دفعة!</div>`;
+          $("pubs-list").innerHTML = '<p class="sub">لا توجد أعمال منشورة بعد — اضغط "إنتاج ونشر عمل جديد الآن" لبدء أول عمل.</p>';
           return;
         }
-        $("pubs-list").innerHTML = pubs
-          .map((p) => {
-            const links = Object.entries(p.links || {})
-              .map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener">${k} ↗</a>`)
-              .join(" • ");
-            return `<div class="pub-item">
-              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <strong>${p.title || p.job_id}</strong>
-                <span class="pill">حُذف محلياً (${p.reclaimed_mb || 0}MB) ✓</span>
-              </div>
-              <div class="sub">${p.region} • ${p.visual_style} • ${p.duration_sec}ث • ${(p.published_at || "").replace("T", " ").slice(0, 16)}</div>
-              <div>${links || '<span class="pill pill-warn">تم التحقق والتنظيف (أضف مفاتيح المنصات في الخزنة أعلاه للنشر الحي)</span>'}</div>
-            </div>`;
-          })
-          .join("");
+        const labelMap = {
+          tiktok: "تيك توك",
+          youtube_shorts: "يوتيوب",
+          instagram_reels: "إنستغرام",
+        };
+        $("pubs-list").innerHTML = pubs.slice(0, 10).map((p) => {
+          const linksHtml = Object.entries(p.links || {})
+            .map(([k, u]) => `<a class="pub-link" href="${u}" target="_blank" rel="noopener">${labelMap[k] || k} ↗</a>`)
+            .join("");
+          const when = (p.published_at || "").replace("T", " ").slice(0, 16);
+          return `<article class="pub-item">
+            <div class="pub-title">${p.title || p.job_id}</div>
+            <div class="pub-meta">${p.duration_sec || 0} ث • حُذف بعد النشر (0 MB) • ${when}</div>
+            <div class="pub-links">${linksHtml || '<span class="badge">بانتظار ربط حسابات النشر</span>'}</div>
+          </article>`;
+        }).join("");
       } catch (_) {}
     }
 
-    async function loadRuns() {
-      const repo = $("gh-repo").value.trim();
-      const tok = $("gh-token").value.trim();
-      if (!repo) return;
-      const headers = { Accept: "application/vnd.github+json" };
-      if (tok) headers.Authorization = `Bearer ${tok}`;
-      try {
-        const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=6`, { headers });
-        if (!r.ok) return;
-        const j = await r.json();
-        const runs = j.workflow_runs || [];
-        $("runs-list").innerHTML = runs.length
-          ? runs
-              .map(
-                (x) => `<div class="pub-item">
-                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                    <strong>${x.name}</strong>
-                    <span class="pill ${x.status === "completed" ? "" : "pill-warn"}">${x.conclusion || x.status}</span>
-                  </div>
-                  <div class="sub"><a href="${x.html_url}" target="_blank" rel="noopener">عرض التفاصيل على GitHub ↗</a> • ${(x.created_at || "").replace("T", " ").slice(0, 16)}</div>
-                </div>`
-              )
-              .join("")
-          : `<div class="sub">لا توجد عمليات مسجلة بعد.</div>`;
-      } catch (_) {}
-    }
-
-    async function triggerRun(dryRun) {
-      saveCreds();
-      const repo = $("gh-repo").value.trim();
-      const tok = $("gh-token").value.trim();
-      if (!repo || !tok) {
-        toast("أدخل اسم المستودع (owner/repo) ورمز GitHub PAT أولاً");
-        return;
-      }
-      try {
-        const r = await fetch(
-          `https://api.github.com/repos/${repo}/actions/workflows/turath_swarm_autopilot.yml/dispatches`,
-          {
-            method: "POST",
-            headers: {
-              Accept: "application/vnd.github+json",
-              Authorization: `Bearer ${tok}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              ref: "main",
-              inputs: {
-                videos_per_worker: $("in-count").value,
-                region: $("in-region").value,
-                visual_style: $("in-style").value,
-                video_mode: $("in-mode").value,
-                custom_title: $("in-title").value.trim(),
-                custom_lyrics: $("in-lyrics").value.trim(),
-                dry_run: Boolean(dryRun),
-              },
-            }),
+    $("btn-produce-now").addEventListener("click", async () => {
+      const btn = $("btn-produce-now");
+      const bridge = getBridge();
+      if (bridge) {
+        btn.disabled = true;
+        btn.textContent = "جاري إطلاق الإنتاج...";
+        try {
+          const r = await fetch(`${bridge.url}/api/trigger-now?k=${encodeURIComponent(bridge.key)}`, { method: "POST" });
+          if (r.ok) {
+            showToast("تم إطلاق إنتاج العمل الجديد الآن — سيصلك على تليجرام عند الاكتمال.");
+            return;
           }
-        );
-        if (r.status === 204) {
-          toast("🚀 تم إطلاق السرب على GitHub Actions بنجاح! سينشر ويحذف الملفات تلقائياً.");
-          setTimeout(loadRuns, 3000);
-        } else {
-          const err = await r.text();
-          toast("تعذر التشغيل: " + err.slice(0, 120));
+        } catch (_) {}
+        finally {
+          btn.disabled = false;
+          btn.textContent = "إنتاج ونشر عمل جديد الآن";
         }
-      } catch (e) {
-        toast(e.message);
       }
+      window.open(`https://t.me/${BOT_HANDLE}?start=produce_now`, "_blank", "noopener");
+      showToast("تم فتح البوت على تليجرام لإطلاق الإنتاج فوراً.");
+    });
+
+    async function handleToggleAutopilot() {
+      const bridge = getBridge();
+      const target = !autopilotState;
+      if (bridge) {
+        try {
+          const r = await fetch(`${bridge.url}/api/autopilot?k=${encodeURIComponent(bridge.key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ enabled: target }),
+          });
+          if (r.ok) {
+            const res = await r.json();
+            applyStatusData(res);
+            showToast(res.autopilot_enabled ? "تم تفعيل التشغيل التلقائي المستمر." : "تم إيقاف التشغيل التلقائي المستمر.");
+            return;
+          }
+        } catch (_) {}
+      }
+      window.open(`https://t.me/${BOT_HANDLE}?start=toggle_autopilot`, "_blank", "noopener");
+      showToast("تم فتح البوت على تليجرام لتغيير حالة التشغيل التلقائي.");
     }
 
-    $("gh-token").addEventListener("change", () => {
-      saveCreds();
-      refreshSecretStatuses();
-      loadRuns();
-    });
-    $("gh-repo").addEventListener("change", () => {
-      saveCreds();
-      refreshSecretStatuses();
-      loadRuns();
-    });
-    $("btn-check-secrets").addEventListener("click", () => {
-      saveCreds();
-      refreshSecretStatuses();
-      toast("تم فحص حالة المفاتيح في GitHub");
-    });
-    $("btn-save-secrets").addEventListener("click", saveVaultSecrets);
-    $("btn-launch").addEventListener("click", () => triggerRun(false));
-    $("btn-dry").addEventListener("click", () => triggerRun(true));
-    $("btn-refresh").addEventListener("click", () => {
-      saveCreds();
-      loadLedger();
-      loadRuns();
-      refreshSecretStatuses();
-      toast("تم تحديث السجل والعمليات");
+    $("toggle-autopilot").addEventListener("click", handleToggleAutopilot);
+    $("toggle-autopilot").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleToggleAutopilot();
+      }
     });
 
+    parseBridgeFromHash();
+    loadStatus();
     loadLedger();
-    loadRuns();
-    refreshSecretStatuses();
   </script>
 </body>
 </html>

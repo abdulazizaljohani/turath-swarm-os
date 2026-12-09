@@ -611,12 +611,59 @@ class AutoLoginEngine:
             await asyncio.sleep(0.25)
         return None
 
+    GOOGLE_CHALLENGE_LIST_JS = """() => {
+        const nodes = [...document.querySelectorAll('[data-challengetype], ul li [role="link"], form [role="link"]')];
+        const out = [];
+        const seen = new Set();
+        const skipRe = /مفتاح المرور|مفتاح أمان|passkey|security key/i;
+        for (let i = 0; i < nodes.length; i++) {
+            const el = nodes[i];
+            if (!el || el.offsetParent === null) continue;
+            const txt = (el.innerText || "").replace(/\\s+/g, " ").trim();
+            if (!txt || txt.length < 3 || skipRe.test(txt) || seen.has(txt)) continue;
+            seen.add(txt);
+            el.setAttribute("data-turath-choice", String(out.length));
+            out.push({index: out.length, label: txt.slice(0, 140)});
+        }
+        return out;
+    }"""
+
+    UNIVERSAL_CHALLENGE_INPUT_JS = """() => {
+        const inputs = [...document.querySelectorAll('input')];
+        for (const el of inputs) {
+            if (!el || el.offsetParent === null) continue;
+            const tp = (el.type || "text").toLowerCase();
+            if (!["text", "tel", "email", "number", "password"].includes(tp)) continue;
+            if (el.id === "identifierId" || el.name === "identifier" || el.name === "Passwd") continue;
+            const h1 = document.querySelector("h1, [role='heading']");
+            const desc = document.querySelector("h1 ~ div, [data-sub-title], form p");
+            const h1t = h1 ? (h1.innerText || "").replace(/\\s+/g, " ").trim() : "";
+            const dt = desc ? (desc.innerText || "").replace(/\\s+/g, " ").trim() : "";
+            const lbl = (el.getAttribute("aria-label") || el.placeholder || "").trim();
+            const hint = ((el.id || "") + " " + (el.name || "") + " " + (el.autocomplete || "")).toLowerCase();
+            let kind = "text";
+            if (tp === "password") kind = "password";
+            else if (tp === "tel" || hint.includes("phone") || hint.includes("mobile")) kind = "tel";
+            else if (tp === "email" || hint.includes("email")) kind = "email";
+            else if (tp === "number" || hint.includes("totp") || hint.includes("pin") || hint.includes("code") || hint.includes("otp") || (el.inputMode || "") === "numeric") kind = "numeric";
+            const msgParts = [h1t, dt && dt !== h1t ? dt.slice(0, 140) : "", lbl && !h1t.includes(lbl) ? lbl : ""].filter(Boolean);
+            return {found: true, kind, message: msgParts.join(" — ").slice(0, 240)};
+        }
+        return {found: false};
+    }"""
+
     async def _inspect_post_login_state_unlocked(self, plat: str) -> Dict[str, Any]:
         page = self._active_page()
         if await self._is_platform_authenticated_unlocked(plat):
             return await self._finalize_connected_unlocked(plat)
 
         cur_url = (page.url or "") if page else ""
+        if "/signin/rejected" in cur_url:
+            return {
+                "state": "error",
+                "platform": plat,
+                "message": "انتهت مهلة محاولة التحقق السابقة — اضغط (دخول تلقائي) بالأسفل للمحاولة من جديد واختيار رمز SMS أو الإشعار.",
+            }
 
         # Check OAuth consent buttons on Google
         if "accounts.google.com" in cur_url and page:
@@ -634,6 +681,8 @@ class AutoLoginEngine:
                 await asyncio.sleep(3.2)
                 if await self._is_platform_authenticated_unlocked(plat):
                     return await self._finalize_connected_unlocked(plat)
+                page = self._active_page()
+                cur_url = (page.url or "") if page else ""
 
         # Check human/captcha dialogs (never auto-solved — expose for manual completion)
         if page:
@@ -648,7 +697,76 @@ class AutoLoginEngine:
                     return {
                         "state": "need_human_check",
                         "platform": plat,
+                        "can_try_another_way": ("accounts.google.com" in cur_url and "/challenge" in cur_url),
                         "message": "طلب الموقع تحققاً بشرياً إضافياً — أكمله بلمسة واحدة في المربع أدناه ثم اضغط (حفظ الجلسة الآن)، أو جرّب طريقة الدخول الأخرى.",
+                    }
+            except Exception:
+                pass
+
+        # Auto-click Google "Send SMS Code" confirmation screen (/challenge/ipp or /challenge/iap) if no input visible yet
+        if page and "accounts.google.com" in cur_url:
+            try:
+                inp_info = await page.evaluate(self.UNIVERSAL_CHALLENGE_INPUT_JS)
+                if not inp_info.get("found"):
+                    send_clicked = await self._click_first(
+                        page,
+                        [
+                            'button:has-text("إرسال")',
+                            'button:has-text("Send")',
+                            'button:has-text("الحصول على رمز")',
+                            'button:has-text("Get a verification code")',
+                        ],
+                        timeout_ms=1500,
+                    )
+                    if send_clicked:
+                        await asyncio.sleep(2.6)
+                        if await self._is_platform_authenticated_unlocked(plat):
+                            return await self._finalize_connected_unlocked(plat)
+                        page = self._active_page()
+                        cur_url = (page.url or "") if page else ""
+            except Exception:
+                pass
+
+        # Universal native input check across Google /challenge/*, Suno, TikTok, Instagram
+        if page:
+            try:
+                inp_info = await page.evaluate(self.UNIVERSAL_CHALLENGE_INPUT_JS)
+                if inp_info.get("found"):
+                    return {
+                        "state": "need_otp",
+                        "platform": plat,
+                        "input_kind": inp_info.get("kind", "numeric"),
+                        "can_try_another_way": ("accounts.google.com" in cur_url),
+                        "message": inp_info.get("message") or "أدخل رمز التحقق المطلوب:",
+                    }
+            except Exception:
+                pass
+
+        # Check multi-box OTP (Suno 6 single-char inputs etc.)
+        otp_multi = await self._wait_visible(
+            page,
+            ['input[maxlength="1"]', 'input[autocomplete="one-time-code"]', 'input[inputmode="numeric"]'],
+            timeout_sec=0.8,
+        )
+        if otp_multi is not None:
+            return {
+                "state": "need_otp",
+                "platform": plat,
+                "input_kind": "numeric",
+                "can_try_another_way": ("accounts.google.com" in cur_url),
+                "message": "أدخل رمز التحقق المكوّن من 6 أرقام:",
+            }
+
+        # Check Google Challenge Method Chooser (/challenge/selection)
+        if page and "accounts.google.com" in cur_url:
+            try:
+                choices = await page.evaluate(self.GOOGLE_CHALLENGE_LIST_JS)
+                if isinstance(choices, list) and choices:
+                    return {
+                        "state": "need_challenge_choice",
+                        "platform": plat,
+                        "choices": choices,
+                        "message": "اختر طريقة التحقق الأمني من Google بلمسة واحدة:",
                     }
             except Exception:
                 pass
@@ -659,7 +777,7 @@ class AutoLoginEngine:
                 prompt_info = await page.evaluate(
                     """() => {
                         const body = (document.body ? document.body.innerText : "") || "";
-                        const isPrompt = /تحقّق من هاتفك|تحقق من هاتفك|Check your phone|Tap Yes|انقر على "نعم"|افتح تطبيق|رقم التحقق/i.test(body);
+                        const isPrompt = /تحقّق من هاتفك|تحقق من هاتفك|تأكيد هويتك|إشعار|هاتفك|جهازك|Gmail|Check your phone|Tap Yes|انقر على "نعم"|افتح تطبيق|رقم التحقق/i.test(body);
                         const samp = document.querySelector("samp");
                         let num = samp ? (samp.innerText || "").trim() : "";
                         if (!num) {
@@ -682,36 +800,11 @@ class AutoLoginEngine:
                         "state": "need_phone_approval",
                         "platform": plat,
                         "challenge_number": num,
+                        "can_try_another_way": True,
                         "message": msg,
                     }
             except Exception:
                 pass
-
-        # Check OTP / Verification Code inputs across all 4 platforms
-        otp_loc = await self._wait_visible(
-            page,
-            [
-                "input#totpPin",
-                "input#idvPin",
-                'input[name="totpPin"]',
-                'input[name="Pin"]',
-                'input[name="verificationCode"]',
-                'input[name="security_code"]',
-                'input[autocomplete="one-time-code"]',
-                'input[inputmode="numeric"]',
-                'input[maxlength="1"]',
-                'input[maxlength="6"]',
-                'input[aria-label*="رمز"]',
-                'input[aria-label*="code" i]',
-            ],
-            timeout_sec=1.0,
-        )
-        if otp_loc is not None:
-            return {
-                "state": "need_otp",
-                "platform": plat,
-                "message": "أدخل رمز التحقق المرسل إليك (من الرسالة أو البريد أو التطبيق):",
-            }
 
         # Extract any visible site error text
         err_text = ""
@@ -733,7 +826,8 @@ class AutoLoginEngine:
         return {
             "state": "error",
             "platform": plat,
-            "message": err_text or "لم يكتمل تسجيل الدخول بعد — راجع البيانات أو افتح (معاينة شاشة المتصفح) بالأسفل.",
+            "can_try_another_way": ("accounts.google.com" in cur_url and "/challenge" in cur_url),
+            "message": err_text or "لم يكتمل تسجيل الدخول بعد — راجع البيانات أو اختر طريقة تحقق أخرى.",
         }
 
     def _start_bg_poll(self, plat: str) -> None:
@@ -1059,7 +1153,7 @@ class AutoLoginEngine:
             if page is None:
                 return {"state": "error", "platform": platform, "message": "الصفحة مغلقة — أعد المحاولة."}
 
-            # Handle password step OR single/multi-box OTP step
+            # Handle single/multi-box OTP step OR Google recovery phone/email/PIN/password
             single_boxes = page.locator('input[maxlength="1"]')
             if await single_boxes.count() >= 4 and await single_boxes.first.is_visible():
                 await single_boxes.first.click()
@@ -1068,6 +1162,10 @@ class AutoLoginEngine:
                 target = await self._wait_visible(
                     page,
                     [
+                        "input#totpPin",
+                        "input#idvPin",
+                        "input#phoneNumberId",
+                        "input#knowledge-preregistered-email-response",
                         'input[name="totpPin"]',
                         'input[name="Pin"]',
                         'input[name="verificationCode"]',
@@ -1076,13 +1174,14 @@ class AutoLoginEngine:
                         'input[inputmode="numeric"]',
                         'input[type="password"]',
                         'input[type="tel"]',
+                        'input[type="email"]',
                         'input[type="number"]',
-                        'input[type="text"]',
+                        'input[type="text"]:not(#identifierId):not([name="identifier"])',
                     ],
                     timeout_sec=3.0,
                 )
                 if target is None:
-                    return {"state": "error", "platform": platform, "message": "لم يظهر حقل الإدخال — افتح المعاينة بالأسفل."}
+                    return {"state": "error", "platform": platform, "message": "لم يظهر حقل الإدخال — اختر طريقة تحقق أخرى أو افتح المعاينة."}
                 await target.click()
                 await target.fill(val)
 
@@ -1092,11 +1191,13 @@ class AutoLoginEngine:
                 [
                     'button:has-text("تأكيد")',
                     'button:has-text("التالي")',
+                    'button:has-text("إرسال")',
                     'button:has-text("Confirm")',
                     'button:has-text("Verify")',
                     'button:has-text("Continue")',
                     'button:has-text("Submit")',
                     'button:has-text("Next")',
+                    'button:has-text("Send")',
                     'div[role="button"]:has-text("تأكيد")',
                     'div[role="button"]:has-text("Confirm")',
                     'button[type="submit"]',
@@ -1106,6 +1207,62 @@ class AutoLoginEngine:
             if not clicked:
                 await page.keyboard.press("Enter")
             await asyncio.sleep(4.0)
+            return await self._inspect_post_login_state_unlocked(platform)
+
+    async def choose_challenge_option(self, platform: str, index: int) -> Dict[str, Any]:
+        async with self._lock:
+            if not self._context or self._platform != platform:
+                return {"state": "error", "platform": platform, "message": "لا توجد جلسة نشطة — أعد الضغط على دخول."}
+            page = self._active_page()
+            if page is None:
+                return {"state": "error", "platform": platform, "message": "الصفحة مغلقة — أعد المحاولة."}
+
+            await page.evaluate(self.GOOGLE_CHALLENGE_LIST_JS)
+            choice_loc = page.locator(f'[data-turath-choice="{int(index)}"]').first
+            if not await choice_loc.count() or not await choice_loc.is_visible():
+                return await self._inspect_post_login_state_unlocked(platform)
+            await choice_loc.click(timeout=3000)
+            await asyncio.sleep(2.8)
+
+            page = self._active_page()
+            if page and "accounts.google.com" in (page.url or ""):
+                inp_info = await page.evaluate(self.UNIVERSAL_CHALLENGE_INPUT_JS)
+                if not inp_info.get("found"):
+                    sent = await self._click_first(
+                        page,
+                        [
+                            'button:has-text("إرسال")',
+                            'button:has-text("Send")',
+                            'button:has-text("الحصول على رمز")',
+                            'button:has-text("Get a verification code")',
+                        ],
+                        timeout_ms=1500,
+                    )
+                    if sent:
+                        await asyncio.sleep(2.5)
+            return await self._inspect_post_login_state_unlocked(platform)
+
+    async def try_another_way(self, platform: str) -> Dict[str, Any]:
+        async with self._lock:
+            if not self._context or self._platform != platform:
+                return {"state": "error", "platform": platform, "message": "لا توجد جلسة نشطة — أعد الضغط على دخول."}
+            page = self._active_page()
+            if page is None:
+                return {"state": "error", "platform": platform, "message": "الصفحة مغلقة — أعد المحاولة."}
+
+            await self._click_first(
+                page,
+                [
+                    'button:has-text("تجربة طريقة أخرى")',
+                    'button:has-text("Try another way")',
+                    'span:has-text("تجربة طريقة أخرى")',
+                    'span:has-text("Try another way")',
+                    'a:has-text("تجربة طريقة أخرى")',
+                    'a:has-text("Try another way")',
+                ],
+                timeout_ms=2500,
+            )
+            await asyncio.sleep(2.6)
             return await self._inspect_post_login_state_unlocked(platform)
 
     async def poll_login_state(self, platform: str) -> Dict[str, Any]:
@@ -1163,6 +1320,19 @@ class AutoLoginEngine:
                 await page.mouse.click(x, y)
             elif kind == "scroll":
                 await page.mouse.wheel(0, float(payload.get("dy", 260)))
+            elif kind == "insert_text":
+                txt = str(payload.get("text") or "")
+                if txt:
+                    await page.keyboard.insert_text(txt)
+                if payload.get("submit"):
+                    await page.keyboard.press("Enter")
+            elif kind == "key":
+                key = str(payload.get("key") or "")
+                if key == "CLEAR_ALL":
+                    await page.keyboard.press("Control+A")
+                    await page.keyboard.press("Backspace")
+                elif key in ("Enter", "Backspace", "Tab"):
+                    await page.keyboard.press(key)
             elif kind == "nav" and payload.get("cmd") == "reload":
                 await page.reload(wait_until="domcontentloaded", timeout=20000)
 
@@ -1290,6 +1460,15 @@ class LoginReq(BaseModel):
 class VerifyReq(BaseModel):
     platform: str
     code: str
+
+
+class ChallengeChoiceReq(BaseModel):
+    platform: str
+    index: int
+
+
+class TryAnotherWayReq(BaseModel):
+    platform: str
 
 
 class AutopilotReq(BaseModel):
@@ -1482,10 +1661,12 @@ BRIDGE_HTML = """<!DOCTYPE html>
       <div id="step2-box" class="step2">
         <strong id="step2-title">أدخل رمز التحقق:</strong>
         <div id="challenge-num" class="challenge-num" style="display:none;"></div>
+        <div id="choices-wrap" style="display:none;flex-direction:column;gap:8px;"></div>
         <div id="otp-form-wrap" style="display:flex;flex-direction:column;gap:8px;">
           <input id="in-otp" class="native-in" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" placeholder="أدخل الرمز هنا..." />
           <button id="btn-verify-step" class="btn btn-green" type="button">✅ تأكيد الرمز وحفظ الجلسة</button>
         </div>
+        <button id="btn-another-way" class="btn" type="button" style="display:none;min-height:46px;font-size:0.9rem;">🔄 استبدال هذه الطريقة برسالة SMS أو خيار تحقق آخر</button>
       </div>
 
       <details id="manual-drawer" class="drawer">
@@ -1493,9 +1674,15 @@ BRIDGE_HTML = """<!DOCTYPE html>
         <div class="snap-wrap">
           <img id="snap-img" alt="لقطة المتصفح" />
         </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          <input id="snap-text" class="native-in" type="text" dir="auto" autocomplete="off" placeholder="⌨️ اكتب هنا لإرسال النص للخانة التي ضغطتها في الشاشة..." />
+          <button id="btn-snap-send" class="btn btn-brass" type="button" style="min-height:46px;font-size:0.92rem;">إرسال النص ومتابعة ↵</button>
+        </div>
         <div class="mini-row">
-          <button id="btn-snap-refresh" class="btn" type="button" style="min-height:44px;font-size:0.88rem;">↺ تحديث اللقطة</button>
-          <button id="btn-snap-scroll" class="btn" type="button" style="min-height:44px;font-size:0.88rem;">⬇ تمرير للأسفل</button>
+          <button id="btn-snap-refresh" class="btn" type="button" style="min-height:42px;font-size:0.86rem;">↺ تحديث اللقطة</button>
+          <button id="btn-snap-scroll" class="btn" type="button" style="min-height:42px;font-size:0.86rem;">⬇ تمرير للأسفل</button>
+          <button id="btn-snap-tab" class="btn" type="button" style="min-height:42px;font-size:0.86rem;">Tab ⇥</button>
+          <button id="btn-snap-del" class="btn" type="button" style="min-height:42px;font-size:0.86rem;">مسح ⌫</button>
         </div>
         <button id="btn-force-save" class="btn btn-green" type="button" style="margin-top:8px;min-height:48px;">✅ أتممت الخطوة — احفظ الجلسة الآن</button>
       </details>
@@ -1655,11 +1842,50 @@ BRIDGE_HTML = """<!DOCTYPE html>
     function handleLoginResult(res) {
       if (res.status) { statusData = res.status; renderAccounts(); }
 
+      const choicesEl = $("choices-wrap");
+      const anotherBtn = $("btn-another-way");
+      choicesEl.style.display = "none";
+      choicesEl.innerHTML = "";
+      anotherBtn.style.display = res.can_try_another_way ? "block" : "none";
+
       if (res.state === "connected") {
         stopPoll();
         $("step2-box").style.display = "none";
         $("in-password").value = "";
         showMsg("ok", res.message);
+        return;
+      }
+
+      if (res.state === "need_challenge_choice") {
+        stopPoll();
+        $("step2-box").style.display = "flex";
+        $("step2-title").textContent = res.message || "اختر طريقة التحقق:";
+        $("challenge-num").style.display = "none";
+        $("otp-form-wrap").style.display = "none";
+        anotherBtn.style.display = "none";
+        choicesEl.style.display = "flex";
+        choicesEl.innerHTML = (res.choices || []).map((c) =>
+          `<button type="button" class="btn" data-cidx="${c.index}" style="min-height:50px;font-size:0.94rem;text-align:right;">${c.label}</button>`
+        ).join("");
+        choicesEl.querySelectorAll("[data-cidx]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            choicesEl.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+            showMsg("info", "جاري تفعيل طريقة التحقق المختارة...");
+            try {
+              const cr = await fetch(`/api/challenge-choice?k=${encodeURIComponent(KEY)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ platform: currentPlatform, index: Number(btn.dataset.cidx) }),
+              });
+              const cd = await cr.json();
+              if (!cr.ok) showMsg("err", cd.detail || "تعذر اختيار طريقة التحقق");
+              else handleLoginResult(cd);
+            } catch (_) {
+              showMsg("err", "خطأ في الاتصال");
+            }
+          });
+        });
+        showMsg("info", res.message);
         return;
       }
 
@@ -1693,16 +1919,32 @@ BRIDGE_HTML = """<!DOCTYPE html>
         $("step2-title").textContent = res.message;
         const otpEl = $("in-otp");
         otpEl.value = "";
-        if (res.state === "need_password") {
+        const kind = res.state === "need_password" ? "password" : (res.input_kind || "numeric");
+        if (kind === "password") {
           otpEl.type = "password";
           otpEl.inputMode = "text";
           otpEl.autocomplete = "current-password";
           otpEl.placeholder = "أدخل كلمة المرور...";
-        } else {
+        } else if (kind === "tel") {
+          otpEl.type = "tel";
+          otpEl.inputMode = "tel";
+          otpEl.autocomplete = "tel";
+          otpEl.placeholder = "+9665xxxxxxxx";
+        } else if (kind === "email") {
+          otpEl.type = "email";
+          otpEl.inputMode = "email";
+          otpEl.autocomplete = "email";
+          otpEl.placeholder = "email@example.com";
+        } else if (kind === "numeric") {
           otpEl.type = "text";
           otpEl.inputMode = "numeric";
           otpEl.autocomplete = "one-time-code";
           otpEl.placeholder = "أدخل رمز التحقق...";
+        } else {
+          otpEl.type = "text";
+          otpEl.inputMode = "text";
+          otpEl.autocomplete = "one-time-code";
+          otpEl.placeholder = "أدخل الإجابة المطلوبة...";
         }
         showMsg("info", res.message);
         setTimeout(() => otpEl.focus(), 100);
@@ -1710,13 +1952,24 @@ BRIDGE_HTML = """<!DOCTYPE html>
       }
 
       if (res.state === "need_human_check") {
-        $("step2-box").style.display = "none";
+        $("step2-box").style.display = res.can_try_another_way ? "flex" : "none";
+        $("challenge-num").style.display = "none";
+        $("otp-form-wrap").style.display = "none";
+        $("step2-title").textContent = res.can_try_another_way ? "خيارات تحقق أخرى:" : "";
         showMsg("info", res.message);
         $("manual-drawer").open = true;
         loadSnapshot();
         return;
       }
 
+      if (res.can_try_another_way) {
+        $("step2-box").style.display = "flex";
+        $("challenge-num").style.display = "none";
+        $("otp-form-wrap").style.display = "none";
+        $("step2-title").textContent = "بدائل التحقق الأمني:";
+      } else {
+        $("step2-box").style.display = "none";
+      }
       showMsg("err", res.message || "حدث خطأ أثناء تسجيل الدخول");
     }
 
@@ -1765,7 +2018,7 @@ BRIDGE_HTML = """<!DOCTYPE html>
       $("btn-eye").textContent = show ? "🙈" : "👁️";
     });
 
-    $("btn-verify-step").addEventListener("click", async () => {
+    async function submitOtpStep() {
       const btn = $("btn-verify-step");
       btn.disabled = true;
       btn.textContent = "⏳ جاري التحقق...";
@@ -1784,6 +2037,34 @@ BRIDGE_HTML = """<!DOCTYPE html>
         btn.disabled = false;
         btn.textContent = "✅ تأكيد الرمز وحفظ الجلسة";
       }
+    }
+
+    $("btn-verify-step").addEventListener("click", submitOtpStep);
+    $("in-otp").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitOtpStep();
+      }
+    });
+
+    $("btn-another-way").addEventListener("click", async () => {
+      const btn = $("btn-another-way");
+      btn.disabled = true;
+      showMsg("info", "جاري جلب خيارات التحقق البديلة (SMS / الهاتف / البريد)...");
+      try {
+        const r = await fetch(`/api/try-another-way?k=${encodeURIComponent(KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ platform: currentPlatform }),
+        });
+        const d = await r.json();
+        if (!r.ok) showMsg("err", d.detail || "تعذر عرض خيارات أخرى");
+        else handleLoginResult(d);
+      } catch (_) {
+        showMsg("err", "خطأ في الاتصال");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     $("manual-drawer").addEventListener("toggle", () => {
@@ -1791,6 +2072,7 @@ BRIDGE_HTML = """<!DOCTYPE html>
     });
 
     $("snap-img").addEventListener("click", async (ev) => {
+      $("snap-text").focus();
       const rect = ev.target.getBoundingClientRect();
       const x = Math.round(((ev.clientX - rect.left) / rect.width) * snapMeta.w);
       const y = Math.round(((ev.clientY - rect.top) / rect.height) * snapMeta.h);
@@ -1802,6 +2084,25 @@ BRIDGE_HTML = """<!DOCTYPE html>
       setTimeout(loadSnapshot, 650);
     });
 
+    async function sendSnapText() {
+      const box = $("snap-text");
+      const val = box.value;
+      box.value = "";
+      await fetch(`/api/action?k=${encodeURIComponent(KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(val ? { type: "insert_text", text: val, submit: true } : { type: "key", key: "Enter" }),
+      });
+      setTimeout(loadSnapshot, 750);
+    }
+
+    $("btn-snap-send").addEventListener("click", sendSnapText);
+    $("snap-text").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendSnapText();
+      }
+    });
     $("btn-snap-refresh").addEventListener("click", loadSnapshot);
     $("btn-snap-scroll").addEventListener("click", async () => {
       await fetch(`/api/action?k=${encodeURIComponent(KEY)}`, {
@@ -1810,6 +2111,22 @@ BRIDGE_HTML = """<!DOCTYPE html>
         body: JSON.stringify({ type: "scroll", dy: 280 }),
       });
       setTimeout(loadSnapshot, 450);
+    });
+    $("btn-snap-tab").addEventListener("click", async () => {
+      await fetch(`/api/action?k=${encodeURIComponent(KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "key", key: "Tab" }),
+      });
+      setTimeout(loadSnapshot, 400);
+    });
+    $("btn-snap-del").addEventListener("click", async () => {
+      await fetch(`/api/action?k=${encodeURIComponent(KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "key", key: "Backspace" }),
+      });
+      setTimeout(loadSnapshot, 400);
     });
 
     $("btn-force-save").addEventListener("click", async () => {
@@ -1895,6 +2212,18 @@ async def api_login(req: LoginReq, request: Request) -> Dict[str, Any]:
 async def api_verify_step(req: VerifyReq, request: Request) -> Dict[str, Any]:
     _check_auth(request)
     return await auto_login.submit_verification_step(req.platform, req.code)
+
+
+@app.post("/api/challenge-choice")
+async def api_challenge_choice(req: ChallengeChoiceReq, request: Request) -> Dict[str, Any]:
+    _check_auth(request)
+    return await auto_login.choose_challenge_option(req.platform, req.index)
+
+
+@app.post("/api/try-another-way")
+async def api_try_another_way(req: TryAnotherWayReq, request: Request) -> Dict[str, Any]:
+    _check_auth(request)
+    return await auto_login.try_another_way(req.platform)
 
 
 @app.get("/api/poll-login")

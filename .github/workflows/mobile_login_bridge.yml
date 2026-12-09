@@ -1,0 +1,60 @@
+name: TURATH-SWARM OS — Mobile HTTPS Login Bridge (90m Non-Sleeping)
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: "مدة بقاء بوابة الدخول مفتوحة بالدقائق"
+        required: false
+        default: "85"
+        type: choice
+        options: ["45", "85", "180"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: turath-mobile-login-bridge
+  cancel-in-progress: true
+
+jobs:
+  mobile-https-login-bridge:
+    name: "Dedicated Non-Sleeping Mobile HTTPS Login Bridge"
+    runs-on: ubuntu-latest
+    timeout-minutes: 190
+
+    steps:
+      - name: Checkout TURATH-SWARM OS
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Fast Login Bridge Runtime & Verify Chrome
+        run: |
+          pip install --quiet fastapi "uvicorn[standard]" httpx pydantic pynacl playwright
+          if ! command -v google-chrome >/dev/null 2>&1 && [ ! -x /usr/bin/google-chrome ]; then
+            python -m playwright install chromium --with-deps
+          fi
+
+      - name: Run HTTP/2 HTTPS Login Bridge & Push Live Link to Telegram
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+          SESSION_VAULT_KEY: ${{ secrets.SESSION_VAULT_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_CHAT_IDS: ${{ secrets.TELEGRAM_ALLOWED_CHAT_IDS }}
+          YOUTUBE_COOKIES_JSON: ${{ secrets.YOUTUBE_COOKIES_JSON }}
+          SUNO_COOKIES_JSON: ${{ secrets.SUNO_COOKIES_JSON }}
+          TIKTOK_COOKIES_JSON: ${{ secrets.TIKTOK_COOKIES_JSON }}
+          INSTAGRAM_COOKIES_JSON: ${{ secrets.INSTAGRAM_COOKIES_JSON }}
+          DURATION_MIN: ${{ inputs.duration_minutes || '85' }}
+        run: |
+          export BRIDGE_DURATION_SEC=$(( ${DURATION_MIN:-85} * 60 ))
+          python -u mobile/cloud_bridge_supervisor.py

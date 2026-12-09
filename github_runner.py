@@ -34,6 +34,7 @@ from brain.dialect_phonetics import (
 )
 from brain.gemini_showrunner import VISUAL_STYLE_SPECS, showrunner
 from core.config import TEMP_DIR, settings
+from core.session_manager import hydrate_env_from_vault
 from core.setup_env import bootstrap_environment
 from core.zero_storage import ledger, purge_all_ephemeral_media, purge_job_media
 from crawler.heritage_harvester import harvester
@@ -289,6 +290,9 @@ async def run_one_serverless_video(
 
 
 async def main_async(args: argparse.Namespace) -> None:
+    hydrated_sessions = hydrate_env_from_vault()
+    if hydrated_sessions:
+        logger.info("Hydrated %d encrypted account session(s) from vault.", len(hydrated_sessions))
     bootstrap_environment(install_pip=False)
     hydrated = _hydrate_ledger_fingerprints_into_db()
     logger.info("Serverless GitHub Runner initialized (hydrated %d historical fingerprints).", hydrated)

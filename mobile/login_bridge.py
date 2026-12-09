@@ -30,7 +30,13 @@ from fastapi.responses import HTMLResponse
 import httpx
 from pydantic import BaseModel
 
-from core.session_manager import DESKTOP_CHROME_UA, sync_storage_state_to_github_secret
+from core.session_manager import (
+    DESKTOP_CHROME_UA,
+    hydrate_env_from_vault,
+    push_state_files_to_git,
+    sync_storage_state_to_github_secret,
+    vault_connected_secrets,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -160,50 +166,27 @@ _git_lock = asyncio.Lock()
 
 
 async def _push_status_file_to_github(commit_msg: str) -> None:
-    """Commit and push ONLY state/accounts_status.json (no secrets/URLs)."""
+    """Commit and push state/.vault.enc & state/accounts_status.json cleanly."""
     async with _git_lock:
-        def _do_git() -> None:
-            subprocess.run(
-                ["git", "add", "state/accounts_status.json"],
-                cwd=str(REPO_ROOT),
-                capture_output=True,
-                timeout=20,
-            )
-            diff = subprocess.run(
-                ["git", "diff", "--cached", "--quiet", "--", "state/accounts_status.json"],
-                cwd=str(REPO_ROOT),
-                capture_output=True,
-                timeout=15,
-            )
-            if diff.returncode == 0:
-                return
-            subprocess.run(
-                ["git", "commit", "-m", commit_msg],
-                cwd=str(REPO_ROOT),
-                capture_output=True,
-                timeout=20,
-            )
-            subprocess.run(
-                ["git", "push", "origin", "HEAD:main"],
-                cwd=str(REPO_ROOT),
-                capture_output=True,
-                timeout=30,
-            )
-
         try:
-            await asyncio.to_thread(_do_git)
+            await asyncio.to_thread(push_state_files_to_git, commit_msg)
         except Exception as exc:
             logger.debug("Status git push skipped: %s", exc)
 
 
 async def sync_status_from_github_secrets() -> Dict[str, Any]:
-    """Query `gh secret list` and `gh variable list` to keep state/accounts_status.json accurate."""
+    """Combine 256-bit encrypted session vault state + GitHub Secrets/Variables to keep status accurate."""
     data = _load_status()
+    vault_present = vault_connected_secrets()
 
     def _query() -> tuple[set[str], Optional[bool]]:
         present_secrets: set[str] = set()
         ap_val: Optional[bool] = None
+        if os.getenv("GITHUB_ACTIONS", "").lower() == "true" and not os.getenv("GH_SECRETS_TOKEN", "").strip():
+            return present_secrets, None
         gh_bin = shutil.which("gh") or "/opt/antigravity/bin/gh"
+        if not Path(gh_bin).exists() and not shutil.which("gh"):
+            return present_secrets, None
         p1 = subprocess.run(
             [gh_bin, "secret", "list", "-R", REPO_SLUG, "--json", "name"],
             capture_output=True,
@@ -228,15 +211,19 @@ async def sync_status_from_github_secrets() -> Dict[str, Any]:
 
     try:
         present, ap_val = await asyncio.to_thread(_query)
-        if present:
-            for k, acc in ACCOUNTS.items():
-                row = data.setdefault("accounts", {}).setdefault(k, {})
-                row["label"] = acc["label"]
-                row["handle"] = acc["handle"]
-                row["secret"] = acc["secret"]
-                row["connected"] = acc["secret"] in present
-        if ap_val is not None:
-            data["autopilot_enabled"] = ap_val
+        combined = vault_present | present
+        for k, acc in ACCOUNTS.items():
+            row = data.setdefault("accounts", {}).setdefault(k, {})
+            row["label"] = acc["label"]
+            row["handle"] = acc["handle"]
+            row["secret"] = acc["secret"]
+            if acc["secret"] in combined:
+                row["connected"] = True
+            elif present or os.getenv("SESSION_VAULT_KEY") or Path("/tmp/turath_vault_key.txt").exists():
+                row["connected"] = False
+        if ap_val is not None and not os.getenv("GITHUB_ACTIONS"):
+            # Preserve explicit status file toggle if already saved
+            data["autopilot_enabled"] = bool(data.get("autopilot_enabled")) or ap_val
         data = _save_status(data)
     except Exception as exc:
         logger.debug("GitHub secret/variable probe skipped: %s", exc)
@@ -324,6 +311,35 @@ def _telegram_status_text(status_data: Dict[str, Any]) -> str:
 
 
 async def _trigger_github_workflow() -> tuple[bool, str]:
+    api_token = (
+        os.getenv("GH_SECRETS_TOKEN", "").strip()
+        or os.getenv("GITHUB_TOKEN", "").strip()
+        or os.getenv("GH_TOKEN", "").strip()
+    )
+    if api_token:
+        try:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                r = await client.post(
+                    f"https://api.github.com/repos/{REPO_SLUG}/actions/workflows/{WORKFLOW_FILE}/dispatches",
+                    headers={
+                        "Accept": "application/vnd.github+json",
+                        "Authorization": f"Bearer {api_token}",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                    },
+                    json={
+                        "ref": "main",
+                        "inputs": {
+                            "videos_per_worker": "1",
+                            "dry_run": "false",
+                        },
+                    },
+                )
+                if r.status_code in (200, 201, 204):
+                    return True, ""
+                logger.warning("REST workflow dispatch returned HTTP %d: %s", r.status_code, r.text[:160])
+        except Exception as exc:
+            logger.debug("REST workflow dispatch fallback to gh CLI: %s", exc)
+
     def _run() -> tuple[bool, str]:
         gh_bin = shutil.which("gh") or "/opt/antigravity/bin/gh"
         proc = subprocess.run(
@@ -354,19 +370,22 @@ async def _set_autopilot_enabled(enabled: bool) -> Dict[str, Any]:
     val_str = "true" if enabled else "false"
 
     def _set_var() -> None:
+        if os.getenv("GITHUB_ACTIONS", "").lower() == "true" and not os.getenv("GH_SECRETS_TOKEN", "").strip():
+            return
         gh_bin = shutil.which("gh") or "/opt/antigravity/bin/gh"
-        subprocess.run(
-            [gh_bin, "variable", "set", "AUTOPILOT_ENABLED", "--body", val_str, "-R", REPO_SLUG],
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
+        if Path(gh_bin).exists() or shutil.which("gh"):
+            subprocess.run(
+                [gh_bin, "variable", "set", "AUTOPILOT_ENABLED", "--body", val_str, "-R", REPO_SLUG],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
 
     await asyncio.to_thread(_set_var)
     data = _load_status()
     data["autopilot_enabled"] = bool(enabled)
     _save_status(data)
-    asyncio.create_task(_push_status_file_to_github(f"chore(status): set autopilot_enabled={val_str}"))
+    await _push_status_file_to_github(f"chore(status): set autopilot_enabled={val_str}")
     return data
 
 
@@ -379,6 +398,7 @@ class AutoLoginEngine:
         self._context: Any = None
         self._platform: str = "youtube"
         self._poll_task: Optional[asyncio.Task[Any]] = None
+        self._first_production_dispatched: bool = False
 
     @property
     def current_platform(self) -> str:
@@ -557,10 +577,6 @@ class AutoLoginEngine:
         if not state.get("cookies"):
             raise RuntimeError("لم يتم العثور على ملفات الجلسة بعد — أكمل تسجيل الدخول أولاً.")
 
-        ok = await asyncio.to_thread(sync_storage_state_to_github_secret, state, acc["secret"], REPO_SLUG)
-        if not ok:
-            raise RuntimeError(f"تعذر رفع الجلسة المشفرة إلى GitHub Secret ({acc['secret']}).")
-
         st_data = _load_status()
         row = st_data.setdefault("accounts", {}).setdefault(plat, {})
         row["label"] = acc["label"]
@@ -568,23 +584,65 @@ class AutoLoginEngine:
         row["secret"] = acc["secret"]
         row["connected"] = True
         row["updated_at"] = _utc_now()
+
+        all_four_connected = all(
+            bool((st_data.get("accounts") or {}).get(k, {}).get("connected"))
+            for k in ACCOUNTS
+        )
+        if all_four_connected:
+            st_data["autopilot_enabled"] = True
+
         st_data = _save_status(st_data)
 
-        asyncio.create_task(_push_status_file_to_github(f"chore(status): mark {plat} connected"))
-        asyncio.create_task(
-            _send_telegram_message(
-                _allowed_chat_id(),
-                f"✅ <b>تم حفظ وتشفير جلسة {acc['label']} ({acc['handle']}) في GitHub Secrets!</b>",
-                reply_markup=_telegram_keyboard(st_data),
+        async with _git_lock:
+            ok = await asyncio.to_thread(sync_storage_state_to_github_secret, state, acc["secret"], REPO_SLUG, True)
+        if not ok:
+            raise RuntimeError(f"تعذر رفع الجلسة المشفرة إلى GitHub ({acc['secret']}).")
+
+        if all_four_connected and not self._first_production_dispatched:
+            self._first_production_dispatched = True
+            asyncio.create_task(self._auto_launch_first_video(st_data))
+        else:
+            asyncio.create_task(
+                _send_telegram_message(
+                    _allowed_chat_id(),
+                    f"✅ <b>تم حفظ وتشفير جلسة {acc['label']} ({acc['handle']}) بنجاح!</b>",
+                    reply_markup=_telegram_keyboard(st_data),
+                )
             )
-        )
         return {
             "state": "connected",
             "platform": plat,
             "secret": acc["secret"],
-            "message": f"✅ تم تسجيل دخول {acc['label']} وتشفير الجلسة في GitHub بنجاح!",
+            "message": (
+                f"✅ تم تسجيل دخول {acc['label']} وتشفير الجلسة! 🎉 اكتملت الحسابات الأربعة وتم إطلاق أول فيديو حقيقي تلقائياً الآن!"
+                if all_four_connected
+                else f"✅ تم تسجيل دخول {acc['label']} وتشفير الجلسة في GitHub بنجاح!"
+            ),
             "status": st_data,
         }
+
+    async def _auto_launch_first_video(self, st_data: Dict[str, Any]) -> None:
+        try:
+            await _set_autopilot_enabled(True)
+            ok, detail = await _trigger_github_workflow()
+            if ok:
+                await _send_telegram_message(
+                    _allowed_chat_id(),
+                    "🎉 <b>اكتمل ربط حساباتك الأربعة بنجاح!</b>\n"
+                    "━━━━━━━━━━━━━━\n"
+                    "🎬 تم إطلاق <b>أول إنتاج حقيقي (عمل واحد كامل)</b> الآن تلقائياً على GitHub Actions وتفعيل التكرار التلقائي المستمر!\n"
+                    "سيصلك الفيديو النهائي وروابط النشر الثلاثة هنا فور انتهاء التصيير والنشر ثم يُحذف كل شيء (0 MB).",
+                    reply_markup=_telegram_keyboard(st_data),
+                )
+            else:
+                await _send_telegram_message(
+                    _allowed_chat_id(),
+                    f"✅ اكتمل ربط الحسابات الأربعة! اضغط زر (إنتاج ونشر عمل جديد الآن) لإطلاق الفيديو الأول. ({detail[:100]})",
+                    reply_markup=_telegram_keyboard(st_data),
+                )
+        except Exception as exc:
+            logger.debug("Auto-launch first video warning: %s", exc)
 
     async def _click_first(self, page: Any, selectors: List[str], timeout_ms: int = 2500) -> bool:
         for sel in selectors:
@@ -1439,6 +1497,18 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def _on_startup() -> None:
+    hydrate_env_from_vault()
+    yt_raw = os.getenv("YOUTUBE_COOKIES_JSON", "").strip()
+    if yt_raw and not GOOGLE_SSO_PATH.exists():
+        try:
+            yt_state = json.loads(yt_raw)
+            cookies = yt_state.get("cookies", []) if isinstance(yt_state, dict) else []
+            g_cookies = [c for c in cookies if isinstance(c, dict) and "google." in str(c.get("domain", ""))]
+            if any(c.get("name") == "SID" and c.get("value") for c in g_cookies):
+                GOOGLE_SSO_PATH.write_text(json.dumps(g_cookies), encoding="utf-8")
+                os.chmod(GOOGLE_SSO_PATH, 0o600)
+        except Exception:
+            pass
     await sync_status_from_github_secrets()
     _bg_tasks.append(asyncio.create_task(_telegram_bot_loop()))
 

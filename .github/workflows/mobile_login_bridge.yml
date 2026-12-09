@@ -57,4 +57,4 @@ jobs:
           DURATION_MIN: ${{ inputs.duration_minutes || '85' }}
         run: |
           export BRIDGE_DURATION_SEC=$(( ${DURATION_MIN:-85} * 60 ))
-          python -u mobile/cloud_bridge_supervisor.py
+          PYTHONPATH=. python -u mobile/cloud_bridge_supervisor.py

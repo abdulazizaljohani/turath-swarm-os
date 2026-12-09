@@ -24,9 +24,11 @@ import urllib.parse
 
 import httpx
 
-from core.session_manager import delete_vault_slot, seal_vault_slot
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from core.session_manager import delete_vault_slot, seal_vault_slot
 BRIDGE_KEY_PATH = Path("/tmp/turath_bridge_secret.txt")
 BRIDGE_URL_PATH = Path("/tmp/turath_bridge_url.txt")
 TUNNEL_LOG = Path("/tmp/cloud_tunnel.log")

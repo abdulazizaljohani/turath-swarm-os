@@ -88,12 +88,12 @@ jobs:
       - name: Check Automation Readiness (Skip Scheduled Run Cleanly Until GEMINI_API_KEYS Is Added)
         id: preflight
         env:
-          HAS_GEMINI: ${{ secrets.GEMINI_API_KEYS != '' }}
+          HAS_GEMINI: ${{ secrets.GEMINI_ULTRA_API_KEY != '' || secrets.GEMINI_API_KEYS != '' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "$HAS_GEMINI" != "true" ] && [ "$EVENT_NAME" = "schedule" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "⏸️ بانتظار إضافة GEMINI_API_KEYS في GitHub Secrets لتفعيل الإنتاج والنشر اليومي التلقائي."
+            echo "⏸️ بانتظار إضافة GEMINI_ULTRA_API_KEY أو GEMINI_API_KEYS في GitHub Secrets لتفعيل الإنتاج والنشر اليومي التلقائي."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
@@ -130,6 +130,7 @@ jobs:
         if: steps.preflight.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_ULTRA_API_KEY: ${{ secrets.GEMINI_ULTRA_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
           UPLOAD_POST_PROFILES: ${{ secrets.UPLOAD_POST_PROFILES }}

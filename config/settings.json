@@ -157,9 +157,19 @@
     "sfx_volume_db": -20.0
   },
   "gemini": {
-    "model": "gemini-2.5-flash",
-    "vision_model": "gemini-2.5-flash",
-    "image_model": "gemini-2.5-flash-image",
+    "model": "gemini-4-carbon",
+    "fallback_models": [
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+      "gemini-3.1-flash-lite"
+    ],
+    "vision_model": "gemini-3.6-flash",
+    "image_model": "gemini-nano-banana-3",
+    "fallback_image_models": [
+      "gemini-3-pro-image",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-lite-image"
+    ],
     "batch_size": 5,
     "use_ai_ultra_browser_fallback": true,
     "temperature": 0.85

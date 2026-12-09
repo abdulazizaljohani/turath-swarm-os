@@ -81,11 +81,18 @@ class SettingsManager:
             return json.load(fh)
 
     def _parse_keys(self, env_name: str) -> List[str]:
-        raw = os.getenv(env_name, "").strip()
-        if not raw:
-            single = os.getenv("GEMINI_API_KEY", "").strip()
-            return [single] if single else []
-        return [k.strip() for k in raw.split(",") if k.strip()]
+        keys: List[str] = []
+        seen = set()
+        for var in ("GEMINI_ULTRA_API_KEY", env_name, "GEMINI_API_KEY"):
+            raw = os.getenv(var, "").strip()
+            if not raw:
+                continue
+            for item in raw.split(","):
+                k = item.strip()
+                if k and k not in seen:
+                    seen.add(k)
+                    keys.append(k)
+        return keys
 
     def reload(self) -> Dict[str, Any]:
         with self._lock:
@@ -135,6 +142,15 @@ class SettingsManager:
             if not self._key_cycle:
                 return None
             return next(self._key_cycle)
+
+    def ultra_gemini_key(self) -> Optional[str]:
+        raw = os.getenv("GEMINI_ULTRA_API_KEY", "").strip()
+        if raw:
+            for item in raw.split(","):
+                k = item.strip()
+                if k:
+                    return k
+        return self.next_gemini_key()
 
     def gemini_key_count(self) -> int:
         with self._lock:

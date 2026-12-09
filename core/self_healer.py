@@ -191,7 +191,7 @@ class SelfHealer:
             logger.error("Failed capturing screenshot/DOM for SelfHealer: %s", exc)
             return None
 
-        vision_model = settings.get("gemini", "vision_model", default="gemini-2.5-flash")
+        vision_model = settings.get("gemini", "vision_model", default="gemini-3.6-flash")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{vision_model}:generateContent?key={api_key}"
         prompt = (
             f"You are a Playwright UI self-healing agent for {platform}.\n"

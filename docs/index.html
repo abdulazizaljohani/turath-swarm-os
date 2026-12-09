@@ -148,43 +148,40 @@
     <section class="card">
       <div class="sec-head">
         <div>
-          <h2>🔑 خزنة المفاتيح والحسابات (تُشفّر وتُحفظ مباشرة من جوالك إلى GitHub)</h2>
-          <p style="margin-bottom:0;">أدخل رمز <code>ghp_...</code> أعلاه مرة واحدة، ثم الصق هنا مفاتيحك واضغط <strong>حفظ وتشفير في GitHub</strong> — بمفتاح <strong>UPLOAD_POST_API_KEY</strong> وحده تُنشر الـ 120 عملاً على كامل منصاتك يومياً!</p>
+          <h2>🔑 خزنة المفاتيح والحسابات ($0 استضافة ونشر مجاني 100%)</h2>
+          <p style="margin-bottom:0;">أدخل رمز <code>ghp_...</code> أعلاه مرة واحدة، ثم الصق مفاتيحك واضغط <strong>حفظ وتشفير في GitHub</strong> — كل الاستضافة والنشر مجانية 100% ما عدا حسابك في Suno واشتراكك ألترا.</p>
         </div>
         <button id="btn-check-secrets" class="btn btn-green" type="button">فحص حالة المفاتيح 🔄</button>
       </div>
 
       <div class="sec-group" style="border-color: rgba(214, 164, 76, 0.45);">
         <div class="sec-head">
-          <strong>0. الربط الفوري لكل المنصات بمفتاح واحد (UPLOAD_POST_API_KEY — الأسهل من الجوال بدون بوابات مطورين)</strong>
-          <span id="st-sec-UPLOAD_POST_API_KEY" class="pill pill-warn">غير مفحوص</span>
+          <strong>1. جيميناي كاربون ألترا (GEMINI_ULTRA_API_KEY — تأليف القصائد وتصميم مشاهد الفيديو عبر gemini-4-carbon)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-GEMINI_ULTRA_API_KEY" class="pill pill-warn">Ultra: غير مفحوص</span>
+            <span id="st-sec-GEMINI_API_KEYS" class="pill pill-warn">Backup: غير مفحوص</span>
+          </div>
         </div>
-        <div class="lbl-row">
-          <label for="sec-UPLOAD_POST_API_KEY">UPLOAD_POST_API_KEY (ينشر تيك توك + يوتيوب + إنستغرام + فيسبوك + X تلقائياً)</label>
-          <span>
-            <a href="https://app.upload-post.com/manage-users" target="_blank" rel="noopener">ربط حساباتك بضغطة ↗</a>
-            •
-            <a href="https://app.upload-post.com/api-keys" target="_blank" rel="noopener">استخراج المفتاح ↗</a>
-          </span>
+        <div class="grid2">
+          <div>
+            <div class="lbl-row">
+              <label for="sec-GEMINI_ULTRA_API_KEY">GEMINI_ULTRA_API_KEY (مفتاح اشتراكك ألترا لـ gemini-4-carbon)</label>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">استخراج مفتاح ألترا ↗</a>
+            </div>
+            <input id="sec-GEMINI_ULTRA_API_KEY" type="password" dir="ltr" placeholder="AIzaSy... (Google AI Ultra)" />
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-GEMINI_API_KEYS">GEMINI_API_KEYS (مفتاح احتياطي/إضافي)</label>
+            </div>
+            <input id="sec-GEMINI_API_KEYS" type="password" dir="ltr" placeholder="AIzaSy... / AQ...." />
+          </div>
         </div>
-        <input id="sec-UPLOAD_POST_API_KEY" type="password" dir="ltr" placeholder="eyJ... / up_..." />
       </div>
 
       <div class="sec-group">
         <div class="sec-head">
-          <strong>1. التأليف والإخراج (Gemini API)</strong>
-          <span id="st-sec-GEMINI_API_KEYS" class="pill pill-warn">غير مفحوص</span>
-        </div>
-        <div class="lbl-row">
-          <label for="sec-GEMINI_API_KEYS">GEMINI_API_KEYS (يدعم عدة مفاتيح مفصولة بفاصلة)</label>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">استخراج مفتاح Gemini ↗</a>
-        </div>
-        <input id="sec-GEMINI_API_KEYS" type="password" dir="ltr" placeholder="AIzaSy..." />
-      </div>
-
-      <div class="sec-group">
-        <div class="sec-head">
-          <strong>2. الغناء التراثي وحماية الرصيد (حساب Suno)</strong>
+          <strong>2. الغناء التراثي وحماية الرصيد (حساب Suno الخاص بك)</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span id="st-sec-SUNO_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
             <span id="st-sec-SUNO_API_KEY" class="pill pill-warn">API: غير مفحوص</span>
@@ -193,9 +190,11 @@
         <div class="grid2">
           <div>
             <div class="lbl-row">
-              <label for="sec-SUNO_COOKIES_JSON">SUNO_COOKIES_JSON (كوكيز حسابك في Suno)</label>
+              <label for="sec-SUNO_COOKIES_JSON">SUNO_COOKIES_JSON (Export من Cookie-Editor)</label>
               <span>
-                <a href="https://suno.com/account" target="_blank" rel="noopener">فحص رصيد وحساب Suno ↗</a>
+                <a href="https://suno.com/create" target="_blank" rel="noopener">فتح Suno ↗</a>
+                •
+                <a href="https://play.google.com/store/apps/details?id=site.mises.browser" target="_blank" rel="noopener">متصفح Mises للأندرويد ↗</a>
                 •
                 <a href="https://chromewebstore.google.com/detail/cookie-editor/hlkenndednhfkekhgcdicdfddnkalmdm" target="_blank" rel="noopener">Cookie-Editor ↗</a>
               </span>
@@ -204,16 +203,16 @@
           </div>
           <div>
             <div class="lbl-row">
-              <label for="sec-SUNO_API_KEY">SUNO_API_KEY (اختياري — لمفتاح Suno API خارجي)</label>
+              <label for="sec-SUNO_API_KEY">SUNO_API_KEY (اختياري)</label>
             </div>
-            <input id="sec-SUNO_API_KEY" type="password" dir="ltr" placeholder="sk-... (اختياري)" />
+            <input id="sec-SUNO_API_KEY" type="password" dir="ltr" placeholder="اختياري" />
           </div>
         </div>
       </div>
 
       <div class="sec-group">
         <div class="sec-head">
-          <strong>3. معاينة الفيديو وتقارير الجوال (تليجرام)</strong>
+          <strong>3. استلام الفيديوهات وتقارير الجوال ($0 مجاني عبر تليجرام)</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span id="st-sec-TELEGRAM_BOT_TOKEN" class="pill pill-warn">Bot Token: غير مفحوص</span>
             <span id="st-sec-TELEGRAM_ALLOWED_CHAT_IDS" class="pill pill-warn">Chat ID: غير مفحوص</span>
@@ -225,7 +224,7 @@
               <label for="sec-TELEGRAM_BOT_TOKEN">TELEGRAM_BOT_TOKEN</label>
               <a href="https://t.me/BotFather" target="_blank" rel="noopener">فتح @BotFather ↗</a>
             </div>
-            <input id="sec-TELEGRAM_BOT_TOKEN" type="password" dir="ltr" placeholder="123456:ABC-DEF..." />
+            <input id="sec-TELEGRAM_BOT_TOKEN" type="password" dir="ltr" placeholder="محفوظ مسبقاً (@musicsunobotvideobot)" />
           </div>
           <div>
             <div class="lbl-row">
@@ -238,44 +237,51 @@
 
       <div class="sec-group">
         <div class="sec-head">
-          <strong>4. تيك توك — الأولوية #1</strong>
+          <strong>4. تيك توك — الأولوية #1 (مجاني 100% بدون أي اشتراكات استضافة $0 للأبد)</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="st-sec-TIKTOK_ACCESS_TOKEN" class="pill pill-warn">API: غير مفحوص</span>
             <span id="st-sec-TIKTOK_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
+            <span id="st-sec-TIKTOK_ACCESS_TOKEN" class="pill pill-warn">API: غير مفحوص</span>
           </div>
         </div>
         <div class="grid2">
           <div>
             <div class="lbl-row">
-              <label for="sec-TIKTOK_ACCESS_TOKEN">TIKTOK_ACCESS_TOKEN (الرسمي)</label>
-              <a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">بوابة مطوري تيك توك ↗</a>
-            </div>
-            <input id="sec-TIKTOK_ACCESS_TOKEN" type="password" dir="ltr" placeholder="act...." />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-TIKTOK_COOKIES_JSON">أو TIKTOK_COOKIES_JSON</label>
+              <label for="sec-TIKTOK_COOKIES_JSON">TIKTOK_COOKIES_JSON (مجاني بالكوكيز — Export من TikTok Studio)</label>
               <a href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">TikTok Studio ↗</a>
             </div>
             <textarea id="sec-TIKTOK_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-TIKTOK_ACCESS_TOKEN">أو TIKTOK_ACCESS_TOKEN (API الرسمي المجاني)</label>
+              <a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">بوابة مطوري تيك توك ↗</a>
+            </div>
+            <input id="sec-TIKTOK_ACCESS_TOKEN" type="password" dir="ltr" placeholder="act...." />
           </div>
         </div>
       </div>
 
       <div class="sec-group">
         <div class="sec-head">
-          <strong>5. يوتيوب Shorts — الأولوية #2</strong>
+          <strong>5. يوتيوب Shorts — الأولوية #2 (مجاني 100% $0 للأبد عبر الكوكيز أو API الرسمي)</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-YOUTUBE_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
             <span id="st-sec-YOUTUBE_CLIENT_ID" class="pill pill-warn">Client ID: غير مفحوص</span>
             <span id="st-sec-YOUTUBE_CLIENT_SECRET" class="pill pill-warn">Secret: غير مفحوص</span>
             <span id="st-sec-YOUTUBE_REFRESH_TOKEN" class="pill pill-warn">Refresh: غير مفحوص</span>
-            <span id="st-sec-YOUTUBE_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
           </div>
         </div>
         <div class="grid2">
           <div>
             <div class="lbl-row">
-              <label for="sec-YOUTUBE_CLIENT_ID">YOUTUBE_CLIENT_ID</label>
+              <label for="sec-YOUTUBE_COOKIES_JSON">YOUTUBE_COOKIES_JSON (مجاني بالكوكيز — Export من YouTube Studio)</label>
+              <a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio ↗</a>
+            </div>
+            <textarea id="sec-YOUTUBE_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"SAPISID",...}]'></textarea>
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-YOUTUBE_CLIENT_ID">أو YOUTUBE_CLIENT_ID (API الرسمي المجاني)</label>
               <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3 ↗</a>
             </div>
             <input id="sec-YOUTUBE_CLIENT_ID" type="password" dir="ltr" placeholder="...apps.googleusercontent.com" />
@@ -293,28 +299,29 @@
             </div>
             <input id="sec-YOUTUBE_REFRESH_TOKEN" type="password" dir="ltr" placeholder="1//0..." />
           </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-YOUTUBE_COOKIES_JSON">أو YOUTUBE_COOKIES_JSON</label>
-            </div>
-            <textarea id="sec-YOUTUBE_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"SAPISID",...}]'></textarea>
-          </div>
         </div>
       </div>
 
       <div class="sec-group">
         <div class="sec-head">
-          <strong>6. إنستغرام Reels — الأولوية #3</strong>
+          <strong>6. إنستغرام Reels — الأولوية #3 (مجاني 100% $0 للأبد عبر الكوكيز أو Meta Graph API)</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="st-sec-INSTAGRAM_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
             <span id="st-sec-IG_ACCESS_TOKEN" class="pill pill-warn">Token: غير مفحوص</span>
             <span id="st-sec-IG_USER_ID" class="pill pill-warn">User ID: غير مفحوص</span>
-            <span id="st-sec-INSTAGRAM_COOKIES_JSON" class="pill pill-warn">Cookies: غير مفحوص</span>
           </div>
         </div>
         <div class="grid2">
           <div>
             <div class="lbl-row">
-              <label for="sec-IG_ACCESS_TOKEN">IG_ACCESS_TOKEN (Meta Graph API)</label>
+              <label for="sec-INSTAGRAM_COOKIES_JSON">INSTAGRAM_COOKIES_JSON (مجاني بالكوكيز — Export من Instagram)</label>
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener">فتح Instagram ↗</a>
+            </div>
+            <textarea id="sec-INSTAGRAM_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
+          </div>
+          <div>
+            <div class="lbl-row">
+              <label for="sec-IG_ACCESS_TOKEN">أو IG_ACCESS_TOKEN (Meta Graph API المجاني)</label>
               <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Meta Graph Explorer ↗</a>
             </div>
             <input id="sec-IG_ACCESS_TOKEN" type="password" dir="ltr" placeholder="EAAG..." />
@@ -324,12 +331,6 @@
               <label for="sec-IG_USER_ID">IG_USER_ID (رقم حساب الأعمال)</label>
             </div>
             <input id="sec-IG_USER_ID" dir="ltr" placeholder="178414..." />
-          </div>
-          <div>
-            <div class="lbl-row">
-              <label for="sec-INSTAGRAM_COOKIES_JSON">أو INSTAGRAM_COOKIES_JSON</label>
-            </div>
-            <textarea id="sec-INSTAGRAM_COOKIES_JSON" rows="2" dir="ltr" placeholder='[{"name":"sessionid",...}]'></textarea>
           </div>
         </div>
       </div>
@@ -446,8 +447,9 @@
     }
 
     const SECRET_NAMES = [
-      "UPLOAD_POST_API_KEY",
+      "GEMINI_ULTRA_API_KEY",
       "GEMINI_API_KEYS",
+      "UPLOAD_POST_API_KEY",
       "SUNO_COOKIES_JSON",
       "SUNO_API_KEY",
       "TELEGRAM_BOT_TOKEN",

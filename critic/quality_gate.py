@@ -261,7 +261,7 @@ class QualityGateCritic:
         finally:
             sheet_path.unlink(missing_ok=True)
 
-        model = settings.get("gemini", "vision_model", default="gemini-2.5-flash")
+        model = settings.get("gemini", "vision_model", default="gemini-3.6-flash")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         prompt = (
             "Inspect these 4 sampled 9:16 frames from an Arabic family-friendly satirical heritage short video.\n"

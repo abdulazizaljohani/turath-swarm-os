@@ -350,29 +350,40 @@ class Comic25DEngine:
             im.save(path, "PNG")
 
     async def _gen_nano_banana_2(self, prompt: str, out_path: Path, job_id: Optional[str]) -> bool:
-        """Nano Banana 2 via Gemini Image API (gemini-2.5-flash-image) or Google AI Ultra persistent browser."""
-        api_key = settings.next_gemini_key()
+        """Nano Banana 3 / Gemini Image API with automatic model fallback or Google AI Ultra persistent browser."""
+        api_key = settings.ultra_gemini_key() or settings.next_gemini_key()
         if api_key:
-            model = settings.get("gemini", "image_model", default="gemini-2.5-flash-image")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            primary_img = str(settings.get("gemini", "image_model", default="gemini-nano-banana-3"))
+            fallbacks_img = list(
+                settings.get(
+                    "gemini",
+                    "fallback_image_models",
+                    default=["gemini-3-pro-image", "gemini-3.1-flash-image", "gemini-3.1-flash-lite-image"],
+                )
+            )
+            img_models = [primary_img] + [m for m in fallbacks_img if m != primary_img]
             payload = {
                 "contents": [{"parts": [{"text": f"Generate a vertical 9:16 illustration, no text, no watermarks: {prompt}"}]}],
                 "generationConfig": {"responseModalities": ["IMAGE"]},
             }
-            try:
-                async with httpx.AsyncClient(timeout=45.0) as client:
-                    r = await client.post(url, json=payload)
-                    if r.status_code == 200:
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                for model in img_models:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+                    try:
+                        r = await client.post(url, json=payload)
+                        if r.status_code != 200:
+                            logger.debug("Gemini Image %s HTTP %d; trying next model.", model, r.status_code)
+                            continue
                         for cand in r.json().get("candidates", []):
                             for part in cand.get("content", {}).get("parts", []):
                                 inline = part.get("inlineData") or part.get("inline_data")
                                 if inline and inline.get("data"):
                                     out_path.parent.mkdir(parents=True, exist_ok=True)
                                     out_path.write_bytes(base64.b64decode(inline["data"]))
-                                    db.record_cost("nano_banana_2", 0.0, "Nano Banana 2 9:16 plate", job_id)
+                                    db.record_cost("nano_banana_2", 0.0, f"{model} 9:16 plate", job_id)
                                     return True
-            except Exception as exc:
-                logger.debug("Nano Banana 2 API skipped: %s", exc)
+                    except Exception as exc:
+                        logger.debug("Gemini Image %s skipped: %s", model, exc)
 
         # Persistent Google AI Ultra browser session fallback
         accs = [a for a in db.list_accounts(role="generator", platform="google_ultra") if a["enabled"] and a["is_logged_in"]]

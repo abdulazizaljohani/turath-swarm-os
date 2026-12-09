@@ -654,8 +654,15 @@ class GeminiShowrunner:
         orig_transcript: str,
         attempt: int,
     ) -> Optional[Dict[str, Any]]:
-        model = settings.get("gemini", "model", default="gemini-2.5-flash")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        primary_model = str(settings.get("gemini", "model", default="gemini-4-carbon"))
+        fallbacks = list(
+            settings.get(
+                "gemini",
+                "fallback_models",
+                default=["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"],
+            )
+        )
+        models_to_try = [primary_model] + [m for m in fallbacks if m != primary_model]
         phonetics_rules = build_master_poet_prompt_section(dkey)
 
         prompt = f"""أنت أعظم وأفحل شاعر عروضي في منطقة ({dialect_spec['label_ar']}) والمخرج الساخر الراقي لنظام TURATH-SWARM OS.
@@ -717,18 +724,24 @@ class GeminiShowrunner:
                 "responseMimeType": "application/json",
             },
         }
-        try:
-            async with httpx.AsyncClient(timeout=60.0) as client:
-                resp = await client.post(url, json=payload)
-                resp.raise_for_status()
-                body = resp.json()
-            text = body["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = json.loads(text)
-            lines = parsed.get("suno_lyric_lines") or parsed.get("lyric_lines") or []
-            if isinstance(lines, list) and len(lines) >= 6:
-                return parsed
-        except Exception as exc:
-            logger.warning("Gemini API showrunner call failed (attempt %d): %s", attempt, exc)
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            for cur_model in models_to_try:
+                key_for_call = (settings.ultra_gemini_key() or api_key) if ("carbon" in cur_model or "pro" in cur_model) else api_key
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{cur_model}:generateContent?key={key_for_call}"
+                try:
+                    resp = await client.post(url, json=payload)
+                    if resp.status_code != 200:
+                        logger.debug("Gemini model %s returned HTTP %d (attempt %d); trying next fallback.", cur_model, resp.status_code, attempt)
+                        continue
+                    body = resp.json()
+                    text = body["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = json.loads(text)
+                    lines = parsed.get("suno_lyric_lines") or parsed.get("lyric_lines") or []
+                    if isinstance(lines, list) and len(lines) >= 6:
+                        logger.info("Composed script via Gemini model %s", cur_model)
+                        return parsed
+                except Exception as exc:
+                    logger.debug("Gemini model %s failed (attempt %d): %s", cur_model, attempt, exc)
         return None
 
     async def _call_gemini_web_fallback(

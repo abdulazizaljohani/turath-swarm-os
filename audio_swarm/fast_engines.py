@@ -197,29 +197,47 @@ class LyriaMiniMaxUdioFallback:
     async def generate_lyria3(
         self, script: ScriptPackage, output_path: Path, job_id: Optional[str] = None
     ) -> Optional[Path]:
-        key = os.getenv("LYRIA_API_KEY", "").strip() or settings.next_gemini_key()
-        if not key or not os.getenv("LYRIA_API_KEY", "").strip():
+        key = os.getenv("LYRIA_API_KEY", "").strip() or os.getenv("GEMINI_ULTRA_API_KEY", "").split(",")[0].strip()
+        if not key:
             return None
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/lyria-3:generateAudio?key={key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/lyria-3.5:generateContent?key={key}"
             async with httpx.AsyncClient(timeout=90.0) as client:
                 resp = await client.post(
                     url,
                     json={
-                        "prompt": f"{script.suno_style_prompt}. Lyrics:\n{script.lyrics_full_tashkeel}",
-                        "durationSeconds": int(script.target_duration_sec),
+                        "contents": [
+                            {
+                                "parts": [
+                                    {
+                                        "text": f"{script.suno_style_prompt}. Lyrics:\n{script.lyrics_full_tashkeel}"
+                                    }
+                                ]
+                            }
+                        ]
                     },
                 )
-                resp.raise_for_status()
+                if resp.status_code != 200:
+                    logger.debug("Google Lyria 3.5 HTTP %d; falling back to free vocals.", resp.status_code)
+                    return None
                 data = resp.json()
                 b64 = data.get("audioContent") or data.get("predictions", [{}])[0].get("bytesBase64Encoded")
+                if not b64:
+                    for cand in data.get("candidates", []):
+                        for part in cand.get("content", {}).get("parts", []):
+                            inline = part.get("inlineData") or part.get("inline_data")
+                            if inline and inline.get("data"):
+                                b64 = inline["data"]
+                                break
+                        if b64:
+                            break
                 if b64:
                     output_path.parent.mkdir(parents=True, exist_ok=True)
                     output_path.write_bytes(base64.b64decode(b64))
-                    db.record_cost("google_lyria3", 0.02, "Google Lyria 3 song", job_id)
+                    db.record_cost("google_lyria3", 0.0, "Google Lyria 3.5 track", job_id)
                     return output_path
         except Exception as exc:
-            logger.warning("Google Lyria 3 fallback unavailable: %s", exc)
+            logger.warning("Google Lyria 3.5 fallback unavailable: %s", exc)
         return None
 
     async def generate_minimax(

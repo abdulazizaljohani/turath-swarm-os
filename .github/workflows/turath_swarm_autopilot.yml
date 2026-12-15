@@ -6,8 +6,36 @@ on:
 
   workflow_dispatch:
     inputs:
+      content_track:
+        description: "مسار الإنتاج (فلكلور مرح بنفس اللحن أو زفّات آلية)"
+        required: false
+        default: "folklore_joy"
+        type: choice
+        options:
+          - folklore_joy
+          - zaffat
+          - heritage_satire
+      zaffah_occasion:
+        description: "نوع الزفّة (عند اختيار مسار الزفّات)"
+        required: false
+        default: "wedding"
+        type: choice
+        options:
+          - wedding
+          - graduation
+          - samri
+          - fusha_wedding
+      aspect_ratio:
+        description: "أبعاد الفيديو (9:16 للجوال أو 16:9 للقاعات أو كلاهما)"
+        required: false
+        default: "9:16"
+        type: choice
+        options:
+          - "9:16"
+          - "16:9"
+          - "both"
       videos_per_worker:
-        description: "عدد الأعمال (الافتراضي 1 للعمل الأول)"
+        description: "عدد الأعمال (الافتراضي 1)"
         required: false
         default: "1"
         type: choice
@@ -27,12 +55,17 @@ on:
           - maghrebi
           - classical_fusha
       visual_style:
-        description: "النمط الكرتوني الساخر"
+        description: "النمط البصري الإبداعي (Gemini Carbon)"
         required: false
         default: "auto"
         type: choice
         options:
           - auto
+          - folklore_breeze_art
+          - andalusi_mosaic_bloom
+          - royal_zaffah_gold
+          - samri_najdi_lanterns
+          - graduation_crown_joy
           - pixar_3d_satire
           - arabic_2d_caricature
           - claymation_comedy
@@ -139,6 +172,9 @@ jobs:
           TELEGRAM_ALLOWED_CHAT_IDS: ${{ secrets.TELEGRAM_ALLOWED_CHAT_IDS }}
         run: |
           COUNT="${{ inputs.videos_per_worker || '1' }}"
+          TRACK="${{ inputs.content_track || 'folklore_joy' }}"
+          OCCASION="${{ inputs.zaffah_occasion || 'wedding' }}"
+          ASPECT="${{ inputs.aspect_ratio || '9:16' }}"
           REGION="${{ inputs.region || 'auto' }}"
           STYLE="${{ inputs.visual_style || 'auto' }}"
           MODE="${{ inputs.video_mode || 'zero_cost_25d' }}"
@@ -148,6 +184,9 @@ jobs:
           fi
           python github_runner.py \
             --count "$COUNT" \
+            --track "$TRACK" \
+            --zaffah-occasion "$OCCASION" \
+            --aspect "$ASPECT" \
             --region "$REGION" \
             --visual-style "$STYLE" \
             --video-mode "$MODE" \
